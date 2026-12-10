@@ -8,7 +8,7 @@
 //   PEXELS_API_KEY=... node scripts/fetchPexelsPhotos.js --force    re-pick every photo
 //
 // To swap a photo: set "photo_id" to the number at the end of a pexels.com/photo/... URL, then re-run.
-import { readFile, writeFile, access } from "node:fs/promises";
+import { readFile, writeFile, access, rm, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,6 +26,22 @@ async function pexels(pathAndQuery) {
 const exists = (f) => access(f).then(() => true, () => false);
 
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+
+// Meals marked "review": true get small previews of the top search results in
+// data/pexels-candidates/ (named <slug>__<photo id>.jpg), so a person can pick a photo_id.
+// The folder is cleared on every run and removed once nothing is marked for review.
+const candDir = path.join(root, "data", "pexels-candidates");
+await rm(candDir, { recursive: true, force: true });
+for (const [slug, m] of Object.entries(manifest)) {
+  if (!m.review) continue;
+  await mkdir(candDir, { recursive: true });
+  const { photos } = await pexels(`search?query=${encodeURIComponent(m.query)}&orientation=landscape&per_page=12`);
+  for (const p of photos) {
+    const img = await fetch(`${p.src.original}?auto=compress&cs=tinysrgb&fit=crop&w=320&h=240`);
+    if (img.ok) await writeFile(path.join(candDir, `${slug}__${p.id}.jpg`), Buffer.from(await img.arrayBuffer()));
+  }
+  console.log(`? ${slug}: ${photos.length} candidates for "${m.query}"`);
+}
 const used = new Set(Object.values(manifest).map((m) => m.downloaded_id).filter(Boolean));
 let changed = 0;
 

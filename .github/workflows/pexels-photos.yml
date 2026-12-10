@@ -36,7 +36,7 @@ jobs:
           node scripts/fetchPexelsPhotos.js
       - name: Commit photos
         run: |
-          git add data/houseMealPhotos.json data/meal-photos
+          git add -A data/houseMealPhotos.json data/meal-photos data/pexels-candidates
           if git diff --cached --quiet; then echo "No photo changes."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
