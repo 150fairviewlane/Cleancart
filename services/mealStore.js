@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildMealRecord, MYPLATE_CREDIT } from "./mealCatalog.js";
 import { HOUSE_MEALS } from "../data/houseMeals.js";
+import { photoCredits } from "./houseMealPhotos.js";
 
 export { buildMealRecord, MYPLATE_CREDIT };
 const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data");
@@ -83,8 +84,12 @@ const LIST_COLUMNS = `slug, origin, title, category, description, servings, serv
   allergens, diet_flags, tags, source_name, source_url, credit, has_image, image_credit, image_path,
   (SELECT sha256 FROM meal_images i WHERE i.slug = meals.slug) AS image_sha`;
 
+const PHOTO_CREDITS = photoCredits(); // Pexels credits for the house meals' photo files
+
 const toPublic = ({ image_sha, image_path, ...r }) => ({
   ...r,
+  ...(image_path && PHOTO_CREDITS.has(r.slug)
+    ? { image_credit: PHOTO_CREDITS.get(r.slug).credit, image_source_url: PHOTO_CREDITS.get(r.slug).url } : {}),
   // A photo file in data/meal-photos wins; otherwise one saved in the database.
   image_url: image_path ? `/meal-photos/${image_path}`
     : r.has_image ? `/api/meals/${r.slug}/image?v=${String(image_sha || "").slice(0, 10)}` : null,

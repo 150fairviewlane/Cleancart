@@ -1,0 +1,48 @@
+# Downloads Pexels photos for the house meals and commits them to the same branch.
+# Needs a repository secret named PEXELS_API_KEY (free at https://www.pexels.com/api/).
+# Runs when the photo list changes; set a meal's "photo_id" in data/houseMealPhotos.json to swap its photo.
+name: Fetch Pexels meal photos
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - data/houseMealPhotos.json
+      - scripts/fetchPexelsPhotos.js
+      - .github/workflows/pexels-photos.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pexels-${{ github.ref }}
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Download photos
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          if [ -z "$PEXELS_API_KEY" ]; then
+            echo "::warning::Add a PEXELS_API_KEY repository secret to fetch meal photos."
+            exit 0
+          fi
+          node scripts/fetchPexelsPhotos.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit photos
+        run: |
+          git add -A data/houseMealPhotos.json data/meal-photos
+          if [ -d data/pexels-candidates ] || git ls-files --error-unmatch data/pexels-candidates >/dev/null 2>&1; then git add -A data/pexels-candidates; fi
+          if git diff --cached --quiet; then echo "No photo changes."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add Pexels photos for house meals"
+          git push 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}

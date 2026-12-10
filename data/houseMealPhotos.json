@@ -1,0 +1,742 @@
+{
+  "house-chicken-parmesan": {
+    "query": "chicken parmesan",
+    "photo_id": null,
+    "file": "data/meal-photos/house-chicken-parmesan.jpg",
+    "photographer": "Mahmoud Salem",
+    "photographer_url": "https://www.pexels.com/@peno33",
+    "pexels_url": "https://www.pexels.com/photo/delicious-chicken-parmesan-with-pasta-and-cheese-31064273/",
+    "downloaded_id": 31064273,
+    "alt": "Tasty chicken parmesan with pasta and fresh ingredients on a rustic table."
+  },
+  "house-beef-stew": {
+    "query": "beef stew",
+    "photo_id": null,
+    "file": "data/meal-photos/house-beef-stew.jpg",
+    "photographer": "SAMY PHOTOGRAPHY",
+    "photographer_url": "https://www.pexels.com/@samy-photography-2157582079",
+    "pexels_url": "https://www.pexels.com/photo/traditional-mexican-beef-stew-in-a-bowl-34822475/",
+    "downloaded_id": 34822475,
+    "alt": "Delicious Mexican beef stew with potatoes and herbs, perfect for a comforting meal."
+  },
+  "house-meatloaf": {
+    "query": "meatloaf slice",
+    "photo_id": 76227,
+    "file": "data/meal-photos/house-meatloaf.jpg",
+    "photographer": "mali maeder",
+    "photographer_url": "https://www.pexels.com/@mali",
+    "pexels_url": "https://www.pexels.com/photo/brown-cake-bar-on-blue-and-white-checked-surface-76227/",
+    "downloaded_id": 76227,
+    "alt": "Close-up of freshly baked kale bread on a checkered napkin with fresh kale leaves."
+  },
+  "house-spaghetti-meatballs": {
+    "query": "spaghetti meatballs tomato sauce",
+    "photo_id": 12720645,
+    "file": "data/meal-photos/house-spaghetti-meatballs.jpg",
+    "photographer": "Hexuye Ye",
+    "photographer_url": "https://www.pexels.com/@hexuye-ye-81431575",
+    "pexels_url": "https://www.pexels.com/photo/a-spaghetti-with-meatballs-on-a-ceramic-plate-12720645/",
+    "downloaded_id": 12720645,
+    "alt": "A close-up of spaghetti and meatballs with tomato sauce and basil on a white ceramic plate."
+  },
+  "house-chili": {
+    "query": "chili beans bowl",
+    "photo_id": 7111387,
+    "file": "data/meal-photos/house-chili.jpg",
+    "photographer": "Piotr Arnoldes",
+    "photographer_url": "https://www.pexels.com/@piotr-arnoldes-7862031",
+    "pexels_url": "https://www.pexels.com/photo/cooked-food-in-the-bowl-7111387/",
+    "downloaded_id": 7111387,
+    "alt": "Delicious homemade beef chili served with fresh bread on a rustic table for a cozy meal."
+  },
+  "house-beef-tacos": {
+    "query": "beef tacos",
+    "photo_id": null,
+    "file": "data/meal-photos/house-beef-tacos.jpg",
+    "photographer": "Chitokan C.",
+    "photographer_url": "https://www.pexels.com/@chitokan",
+    "pexels_url": "https://www.pexels.com/photo/close-up-photograph-of-a-plate-with-tacos-3264572/",
+    "downloaded_id": 3264572,
+    "alt": "Close-up of beef tacos with cilantro and lime on a plate, showcasing Mexican cuisine."
+  },
+  "house-mac-and-cheese": {
+    "query": "baked mac and cheese",
+    "photo_id": null,
+    "file": "data/meal-photos/house-mac-and-cheese.jpg",
+    "photographer": "Denys Gromov",
+    "photographer_url": "https://www.pexels.com/@jdgromov",
+    "pexels_url": "https://www.pexels.com/photo/cheese-and-meat-in-box-12916866/",
+    "downloaded_id": 12916866,
+    "alt": "Savor this delicious bacon mac and cheese in a rustic paper bowl, perfect for comfort food lovers."
+  },
+  "house-chicken-noodle-soup": {
+    "query": "chicken noodle soup",
+    "photo_id": null,
+    "file": "data/meal-photos/house-chicken-noodle-soup.jpg",
+    "photographer": "Jana Ohajdova",
+    "photographer_url": "https://www.pexels.com/@jankao",
+    "pexels_url": "https://www.pexels.com/photo/a-close-up-shot-of-noodles-in-a-bowl-10172749/",
+    "downloaded_id": 10172749,
+    "alt": "Capture of a flavorful chicken noodle soup with garnishes in a rustic setting."
+  },
+  "house-pot-roast": {
+    "query": "pot roast",
+    "photo_id": null,
+    "file": "data/meal-photos/house-pot-roast.jpg",
+    "photographer": "Thiago Rebouças",
+    "photographer_url": "https://www.pexels.com/@thiagoreboucasft",
+    "pexels_url": "https://www.pexels.com/photo/meat-and-fruit-on-plate-6545671/",
+    "downloaded_id": 6545671,
+    "alt": "Tender pot roast served with carrots and potatoes on a white plate."
+  },
+  "house-pulled-pork": {
+    "query": "pulled pork sandwich",
+    "photo_id": null,
+    "file": "data/meal-photos/house-pulled-pork.jpg",
+    "photographer": "Nobleseed Nobleseed",
+    "photographer_url": "https://www.pexels.com/@nobleseed",
+    "pexels_url": "https://www.pexels.com/photo/delicious-pulled-pork-sandwich-with-coleslaw-34495401/",
+    "downloaded_id": 34495401,
+    "alt": "Tasty pulled pork sandwich topped with coleslaw on checkered paper outdoors."
+  },
+  "house-cheeseburgers": {
+    "query": "cheeseburger bun",
+    "photo_id": 4080534,
+    "file": "data/meal-photos/house-cheeseburgers.jpg",
+    "photographer": "Daniel Reche",
+    "photographer_url": "https://www.pexels.com/@daniel-reche-718241",
+    "pexels_url": "https://www.pexels.com/photo/burger-with-cheese-4080534/",
+    "downloaded_id": 4080534,
+    "alt": "Delicious cheeseburger with melted cheese and ketchup on a wooden table."
+  },
+  "house-grilled-cheese-tomato-soup": {
+    "query": "grilled cheese sandwich tomato soup",
+    "photo_id": 40135584,
+    "file": "data/meal-photos/house-grilled-cheese-tomato-soup.jpg",
+    "photographer": "mehmetakifarts",
+    "photographer_url": "https://www.pexels.com/@mehmetakifarts",
+    "pexels_url": "https://www.pexels.com/photo/grilled-cheese-sandwich-with-fresh-vegetables-40135584/",
+    "downloaded_id": 40135584,
+    "alt": "Delicious grilled cheese sandwich with fresh tomatoes, cucumbers, and sauces on a wooden board."
+  },
+  "house-shepherds-pie": {
+    "query": "shepherd's pie mashed potato",
+    "photo_id": 8743085,
+    "file": "data/meal-photos/house-shepherds-pie.jpg",
+    "photographer": "SpotwizardLee",
+    "photographer_url": "https://www.pexels.com/@spotwizardlee-35777904",
+    "pexels_url": "https://www.pexels.com/photo/a-bowl-of-beed-with-brown-sauce-on-a-wooden-surface-8743085/",
+    "downloaded_id": 8743085,
+    "alt": "Savor the rich flavors of a beef stew served with creamy mashed potatoes and fresh vegetables in a cozy setting."
+  },
+  "house-chicken-pot-pie": {
+    "query": "chicken pot pie",
+    "photo_id": null,
+    "file": "data/meal-photos/house-chicken-pot-pie.jpg",
+    "photographer": "Mayara Caroline  Mombelli",
+    "photographer_url": "https://www.pexels.com/@mayaramombellifotografias",
+    "pexels_url": "https://www.pexels.com/photo/delicious-chicken-pot-pie-on-orange-plate-39070796/",
+    "downloaded_id": 39070796,
+    "alt": "Close-up of a savory chicken pot pie with a slice cut out, showing filling."
+  },
+  "house-lasagna": {
+    "query": "lasagna slice",
+    "photo_id": 13823542,
+    "file": "data/meal-photos/house-lasagna.jpg",
+    "photographer": "素材王国 Footage Kingdom",
+    "photographer_url": "https://www.pexels.com/@footage-kingdom-122917970",
+    "pexels_url": "https://www.pexels.com/photo/lasagna-on-a-plate-13823542/",
+    "downloaded_id": 13823542,
+    "alt": "Close-up shot of a cheesy homemade lasagna slice on a plate, highlighting its layers and garnish."
+  },
+  "house-chicken-alfredo": {
+    "query": "fettuccine alfredo chicken",
+    "photo_id": null,
+    "file": "data/meal-photos/house-chicken-alfredo.jpg",
+    "photographer": "Engin Akyurt",
+    "photographer_url": "https://www.pexels.com/@enginakyurt",
+    "pexels_url": "https://www.pexels.com/photo/delicious-traditional-italian-fettuccine-alfredo-pasta-11220209/",
+    "downloaded_id": 11220209,
+    "alt": "Delicious fettuccine alfredo with chicken on a rustic wooden table."
+  },
+  "house-chicken-fajitas": {
+    "query": "chicken fajitas",
+    "photo_id": null,
+    "file": "data/meal-photos/house-chicken-fajitas.jpg",
+    "photographer": "DΛVΞ GΛRCIΛ",
+    "photographer_url": "https://www.pexels.com/@davegarcia",
+    "pexels_url": "https://www.pexels.com/photo/grilled-chicken-fajitas-with-fresh-peppers-32371267/",
+    "downloaded_id": 32371267,
+    "alt": "Sliced grilled chicken served with red and green peppers, perfect for fajitas."
+  },
+  "house-sloppy-joes": {
+    "query": "sloppy joe",
+    "photo_id": 37228372,
+    "file": "data/meal-photos/house-sloppy-joes.jpg",
+    "photographer": "Cristian Arteaga",
+    "photographer_url": "https://www.pexels.com/@cristian-arteaga-1679611",
+    "pexels_url": "https://www.pexels.com/photo/delicious-sandwich-and-crispy-fries-on-white-board-37228372/",
+    "downloaded_id": 37228372,
+    "alt": "Appetizing sandwich with crispy fries served on a stylish white board, perfect for foodies."
+  },
+  "house-baked-salmon": {
+    "query": "baked salmon lemon",
+    "photo_id": null,
+    "file": "data/meal-photos/house-baked-salmon.jpg",
+    "photographer": "Cristian Mihaila",
+    "photographer_url": "https://www.pexels.com/@crysnet",
+    "pexels_url": "https://www.pexels.com/photo/grilled-vegetables-and-fish-served-on-white-plate-14537684/",
+    "downloaded_id": 14537684,
+    "alt": "Gourmet grilled salmon served with roasted vegetables and lemon slice on a white plate."
+  },
+  "house-fried-chicken": {
+    "query": "fried chicken",
+    "photo_id": null,
+    "file": "data/meal-photos/house-fried-chicken.jpg",
+    "photographer": "Terrance Barksdale",
+    "photographer_url": "https://www.pexels.com/@perfect-lens",
+    "pexels_url": "https://www.pexels.com/photo/fried-chicken-on-paper-towel-9872916/",
+    "downloaded_id": 9872916,
+    "alt": "Golden brown fried chicken wings on a paper towel, showcasing a delicious, crispy texture."
+  },
+  "house-pork-chops": {
+    "query": "grilled pork chop",
+    "photo_id": 20527110,
+    "file": "data/meal-photos/house-pork-chops.jpg",
+    "photographer": "Christian Dala",
+    "photographer_url": "https://www.pexels.com/@christian-dala-651910440",
+    "pexels_url": "https://www.pexels.com/photo/close-up-meat-with-rice-and-vegetables-on-a-plate-20527110/",
+    "downloaded_id": 20527110,
+    "alt": "Delicious grilled pork chops served with rice, green beans, and corn on a dining table."
+  },
+  "house-stuffed-peppers": {
+    "query": "stuffed bell peppers",
+    "photo_id": null,
+    "file": "data/meal-photos/house-stuffed-peppers.jpg",
+    "photographer": "Nadin Sh",
+    "photographer_url": "https://www.pexels.com/@nadin-sh-78971847",
+    "pexels_url": "https://www.pexels.com/photo/baked-bell-pepper-15747862/",
+    "downloaded_id": 15747862,
+    "alt": "Savor a gourmet stuffed red bell pepper on creamy sauce, perfect for any meal."
+  },
+  "house-sausage-sheet-pan": {
+    "query": "roasted sausage vegetables",
+    "photo_id": null,
+    "file": "data/meal-photos/house-sausage-sheet-pan.jpg",
+    "photographer": "Patrick Nizan",
+    "photographer_url": "https://www.pexels.com/@patrick-nizan-115343504",
+    "pexels_url": "https://www.pexels.com/photo/hearty-plate-of-sausages-with-roasted-potatoes-36865008/",
+    "downloaded_id": 36865008,
+    "alt": "Delicious plate featuring sausages, roasted potatoes, and mixed vegetables for a hearty meal."
+  },
+  "house-chicken-caesar-salad": {
+    "query": "chicken caesar salad",
+    "photo_id": null,
+    "file": "data/meal-photos/house-chicken-caesar-salad.jpg",
+    "photographer": "khezez  | خزاز",
+    "photographer_url": "https://www.pexels.com/@khezez",
+    "pexels_url": "https://www.pexels.com/photo/delicious-caesar-salad-with-grilled-chicken-29935339/",
+    "downloaded_id": 29935339,
+    "alt": "Appetizing Caesar salad with grilled chicken, croutons, and Parmesan cheese, perfect for a gourmet meal."
+  },
+  "house-blt": {
+    "query": "bacon lettuce tomato sandwich",
+    "photo_id": 3129826,
+    "file": "data/meal-photos/house-blt.jpg",
+    "photographer": "K",
+    "photographer_url": "https://www.pexels.com/@kelly",
+    "pexels_url": "https://www.pexels.com/photo/close-up-photo-of-burger-3129826/",
+    "downloaded_id": 3129826,
+    "alt": "Tasty breakfast sandwich featuring egg, bacon, lettuce, and tomato on a bun."
+  },
+  "house-pancakes": {
+    "query": "pancakes stack",
+    "photo_id": null,
+    "file": "data/meal-photos/house-pancakes.jpg",
+    "photographer": "Tea Creative",
+    "photographer_url": "https://www.pexels.com/@teacreativelife",
+    "pexels_url": "https://www.pexels.com/photo/syrup-falling-on-a-stack-of-pancakes-5317627/",
+    "downloaded_id": 5317627,
+    "alt": "Delicious pancakes stacked high, drenched in syrup, perfect for breakfast lovers."
+  },
+  "house-french-toast": {
+    "query": "french toast",
+    "photo_id": null,
+    "file": "data/meal-photos/house-french-toast.jpg",
+    "photographer": "Vitaly Gorbachev",
+    "photographer_url": "https://www.pexels.com/@vitalyagorbachev",
+    "pexels_url": "https://www.pexels.com/photo/cake-with-fruits-12091684/",
+    "downloaded_id": 12091684,
+    "alt": "French toast served with berries and syrup on a white plate, perfect for breakfast or brunch."
+  },
+  "house-bacon-eggs": {
+    "query": "bacon and eggs",
+    "photo_id": 15200487,
+    "file": "data/meal-photos/house-bacon-eggs.jpg",
+    "photographer": "Clayton de Araujo",
+    "photographer_url": "https://www.pexels.com/@clayton-de-araujo-414048915",
+    "pexels_url": "https://www.pexels.com/photo/toasts-and-eggs-on-plate-15200487/",
+    "downloaded_id": 15200487,
+    "alt": "A savory breakfast skillet featuring eggs, bacon, tomatoes, and toast, perfect for a hearty meal."
+  },
+  "house-breakfast-burritos": {
+    "query": "breakfast burrito",
+    "photo_id": 29333173,
+    "file": "data/meal-photos/house-breakfast-burritos.jpg",
+    "photographer": "Connor Scott McManus",
+    "photographer_url": "https://www.pexels.com/@connorscottmcmanus",
+    "pexels_url": "https://www.pexels.com/photo/delicious-breakfast-burrito-with-salsa-and-sour-cream-29333173/",
+    "downloaded_id": 29333173,
+    "alt": "Tasty breakfast burrito served with salsa and sour cream on a metal tray."
+  },
+  "house-jambalaya": {
+    "query": "jambalaya rice",
+    "photo_id": 31710628,
+    "file": "data/meal-photos/house-jambalaya.jpg",
+    "photographer": "Nano Erdozain",
+    "photographer_url": "https://www.pexels.com/@nano-erdozain-120534369",
+    "pexels_url": "https://www.pexels.com/photo/delicious-spicy-seafood-risotto-on-rustic-plate-31710628/",
+    "downloaded_id": 31710628,
+    "alt": "A vibrant seafood risotto garnished with fresh herbs and chili, served on a rustic wooden table."
+  },
+  "house-shrimp-and-grits": {
+    "query": "shrimp grits",
+    "photo_id": 7636383,
+    "file": "data/meal-photos/house-shrimp-and-grits.jpg",
+    "photographer": "Lucio Panerai",
+    "photographer_url": "https://www.pexels.com/@panerai",
+    "pexels_url": "https://www.pexels.com/photo/close-up-photo-of-a-dish-with-shrimps-7636383/",
+    "downloaded_id": 7636383,
+    "alt": "Close-up of a delicious shrimp risotto with bokeh background, garnished with a lime slice."
+  },
+  "house-chicken-stir-fry": {
+    "query": "chicken broccoli stir fry",
+    "photo_id": null,
+    "file": "data/meal-photos/house-chicken-stir-fry.jpg",
+    "photographer": "Jonathan Borba",
+    "photographer_url": "https://www.pexels.com/@jonathanborba",
+    "pexels_url": "https://www.pexels.com/photo/colorful-asian-stir-fry-with-vegetables-and-noodles-29145757/",
+    "downloaded_id": 29145757,
+    "alt": "Delicious Asian stir fry noodles with vibrant vegetables in a decorative bowl on a rustic surface."
+  },
+  "house-turkey-chili": {
+    "query": "white bean chicken chili",
+    "photo_id": 19526778,
+    "file": "data/meal-photos/house-turkey-chili.jpg",
+    "photographer": "Sylwester Ficek",
+    "photographer_url": "https://www.pexels.com/@sylwester-ficek-154797634",
+    "pexels_url": "https://www.pexels.com/photo/delicious-chicken-and-bean-stew-in-bowl-19526778/",
+    "downloaded_id": 19526778,
+    "alt": "Savor the taste of hearty chicken and bean stew served in a blue ceramic bowl."
+  },
+  "house-vegetable-beef-soup": {
+    "query": "vegetable beef soup",
+    "photo_id": 30635686,
+    "file": "data/meal-photos/house-vegetable-beef-soup.jpg",
+    "photographer": "IARA MELO",
+    "photographer_url": "https://www.pexels.com/@iara-melo-558346607",
+    "pexels_url": "https://www.pexels.com/photo/savory-brazilian-beef-stew-with-potatoes-30635686/",
+    "downloaded_id": 30635686,
+    "alt": "Delicious Brazilian beef stew with potatoes and green onions served in a bowl."
+  },
+  "house-split-pea-soup": {
+    "query": "split pea soup",
+    "photo_id": 37173396,
+    "file": "data/meal-photos/house-split-pea-soup.jpg",
+    "photographer": "Danijela Pantic Conic",
+    "photographer_url": "https://www.pexels.com/@denis",
+    "pexels_url": "https://www.pexels.com/photo/elegant-green-pea-soup-in-blue-decorative-bowl-37173396/",
+    "downloaded_id": 37173396,
+    "alt": "A vibrant green pea soup garnished with parsley on a stylish plate, perfect for gourmet presentations."
+  },
+  "house-potato-soup": {
+    "query": "creamy potato soup",
+    "photo_id": 15813478,
+    "file": "data/meal-photos/house-potato-soup.jpg",
+    "photographer": "Dextar Studio ™",
+    "photographer_url": "https://www.pexels.com/@dextarstudio",
+    "pexels_url": "https://www.pexels.com/photo/a-bowl-with-creamy-soup-15813478/",
+    "downloaded_id": 15813478,
+    "alt": "A delicious creamy soup garnished with fresh parsley and lemon slice."
+  },
+  "house-clam-chowder": {
+    "query": "clam chowder",
+    "photo_id": 16357830,
+    "file": "data/meal-photos/house-clam-chowder.jpg",
+    "photographer": "Nadin Sh",
+    "photographer_url": "https://www.pexels.com/@nadin-sh-78971847",
+    "pexels_url": "https://www.pexels.com/photo/a-soup-with-mussels-and-shrimps-16357830/",
+    "downloaded_id": 16357830,
+    "alt": "Close-up of a savory seafood chowder with shrimp and mussels in a black bowl."
+  },
+  "house-minestrone": {
+    "query": "minestrone soup",
+    "photo_id": 29007237,
+    "file": "data/meal-photos/house-minestrone.jpg",
+    "photographer": "Gundula Vogel",
+    "photographer_url": "https://www.pexels.com/@guvo59",
+    "pexels_url": "https://www.pexels.com/photo/traditional-eastern-european-solyanka-soup-with-bread-29007237/",
+    "downloaded_id": 29007237,
+    "alt": "Hearty solyanka soup served with slices of rustic bread on a table."
+  },
+  "house-chicken-tortilla-soup": {
+    "query": "tortilla soup",
+    "photo_id": 16235564,
+    "file": "data/meal-photos/house-chicken-tortilla-soup.jpg",
+    "photographer": "Den Romi McRod",
+    "photographer_url": "https://www.pexels.com/@den-romi-mcrod-355267980",
+    "pexels_url": "https://www.pexels.com/photo/tomato-soup-and-food-16235564/",
+    "downloaded_id": 16235564,
+    "alt": "Top view of a traditional pozole soup with various fresh garnishes, perfect for authentic Mexican cuisine enthusiasts."
+  },
+  "house-baked-ziti": {
+    "query": "baked ziti",
+    "photo_id": 806357,
+    "file": "data/meal-photos/house-baked-ziti.jpg",
+    "photographer": "Ronmar Lacamiento",
+    "photographer_url": "https://www.pexels.com/@heyronmar",
+    "pexels_url": "https://www.pexels.com/photo/close-up-photography-of-baked-mac-806357/",
+    "downloaded_id": 806357,
+    "alt": "Close-up of a homemade baked macaroni and cheese in a white dish. Perfect comfort food for lunch or dinner."
+  },
+  "house-goulash": {
+    "query": "macaroni ground beef tomato",
+    "photo_id": 30649000,
+    "file": "data/meal-photos/house-goulash.jpg",
+    "photographer": "Electra Studio",
+    "photographer_url": "https://www.pexels.com/@electra-studio-32883186",
+    "pexels_url": "https://www.pexels.com/photo/delicious-penne-pasta-with-tomato-sauce-dish-30649000/",
+    "downloaded_id": 30649000,
+    "alt": "Mouthwatering penne pasta with rich tomato sauce garnished with fresh herbs."
+  },
+  "house-tuna-casserole": {
+    "query": "tuna noodle casserole",
+    "photo_id": 35622190,
+    "file": "data/meal-photos/house-tuna-casserole.jpg",
+    "photographer": "bams awey",
+    "photographer_url": "https://www.pexels.com/@bambangawey",
+    "pexels_url": "https://www.pexels.com/photo/creamy-baked-pasta-dish-on-white-napkin-35622190/",
+    "downloaded_id": 35622190,
+    "alt": "Delicious creamy baked pasta topped with parsley and served on a white napkin."
+  },
+  "house-shrimp-scampi": {
+    "query": "shrimp scampi pasta",
+    "photo_id": 31779535,
+    "file": "data/meal-photos/house-shrimp-scampi.jpg",
+    "photographer": "Adriano Bragi",
+    "photographer_url": "https://www.pexels.com/@adriano-bragi-1288014591",
+    "pexels_url": "https://www.pexels.com/photo/delicious-shrimp-pasta-in-elegant-bowl-31779535/",
+    "downloaded_id": 31779535,
+    "alt": "A tantalizing dish of shrimp pasta garnished with fresh herbs in a dark ceramic bowl."
+  },
+  "house-fish-tacos": {
+    "query": "fish tacos",
+    "photo_id": 9044686,
+    "file": "data/meal-photos/house-fish-tacos.jpg",
+    "photographer": "Amy Farías",
+    "photographer_url": "https://www.pexels.com/@amfaru",
+    "pexels_url": "https://www.pexels.com/photo/close-up-of-a-dinner-9044686/",
+    "downloaded_id": 9044686,
+    "alt": "Crispy Baja fish tacos with fresh pineapple salsa, onions, and cilantro in a modern food presentation."
+  },
+  "house-salmon-patties": {
+    "query": "salmon cakes",
+    "photo_id": 16645587,
+    "file": "data/meal-photos/house-salmon-patties.jpg",
+    "photographer": "Ivan Dražić",
+    "photographer_url": "https://www.pexels.com/@ivan-drazic-20457695",
+    "pexels_url": "https://www.pexels.com/photo/meat-with-leaves-and-raspberries-16645587/",
+    "downloaded_id": 16645587,
+    "alt": "Close-up of a gourmet meal featuring a salmon cake, fresh arugula salad, and raspberries."
+  },
+  "house-chicken-and-dumplings": {
+    "query": "chicken dumpling stew",
+    "photo_id": 35156470,
+    "file": "data/meal-photos/house-chicken-and-dumplings.jpg",
+    "photographer": "Muhammad  Khawar Nazir",
+    "photographer_url": "https://www.pexels.com/@drmkhawarnazir",
+    "pexels_url": "https://www.pexels.com/photo/delicious-chicken-stew-with-potatoes-and-herbs-35156470/",
+    "downloaded_id": 35156470,
+    "alt": "Savor this hearty chicken stew with tender potatoes and fresh herbs in a rich sauce."
+  },
+  "house-chicken-enchiladas": {
+    "query": "enchiladas",
+    "photo_id": 31822995,
+    "file": "data/meal-photos/house-chicken-enchiladas.jpg",
+    "photographer": "Allan González",
+    "photographer_url": "https://www.pexels.com/@allanglezg",
+    "pexels_url": "https://www.pexels.com/photo/authentic-mexican-enchiladas-with-fresh-salsa-31822995/",
+    "downloaded_id": 31822995,
+    "alt": "Delicious enchiladas topped with cheese and served with fresh salsa in a Mexican restaurant."
+  },
+  "house-bbq-chicken": {
+    "query": "bbq chicken corn on the cob",
+    "photo_id": 38788368,
+    "file": "data/meal-photos/house-bbq-chicken.jpg",
+    "photographer": "DΛVΞ GΛRCIΛ",
+    "photographer_url": "https://www.pexels.com/@davegarcia",
+    "pexels_url": "https://www.pexels.com/photo/delicious-grilled-meat-platter-with-rice-and-corn-38788368/",
+    "downloaded_id": 38788368,
+    "alt": "A mouthwatering platter of grilled meat, rice, and corn on a lace tablecloth."
+  },
+  "house-chicken-salad-sandwiches": {
+    "query": "chicken salad sandwich",
+    "photo_id": 9534644,
+    "file": "data/meal-photos/house-chicken-salad-sandwiches.jpg",
+    "photographer": "Deane Bayas",
+    "photographer_url": "https://www.pexels.com/@dbaler",
+    "pexels_url": "https://www.pexels.com/photo/close-up-shot-of-a-crab-sandwich-on-ceramic-plate-9534644/",
+    "downloaded_id": 9534644,
+    "alt": "Delicious crab salad sandwich served on a ceramic plate, perfect for seafood lovers."
+  },
+  "house-turkey-meatballs": {
+    "query": "zucchini noodles meatballs",
+    "photo_id": 5419329,
+    "file": "data/meal-photos/house-turkey-meatballs.jpg",
+    "photographer": "Polina Tankilevitch",
+    "photographer_url": "https://www.pexels.com/@polina-tankilevitch",
+    "pexels_url": "https://www.pexels.com/photo/slices-of-zucchini-and-tomato-on-white-ceramic-plate-5419329/",
+    "downloaded_id": 5419329,
+    "alt": "Close-up of grilled vegetables and meatballs on a white plate."
+  },
+  "house-roast-turkey-breast": {
+    "query": "roast turkey breast",
+    "photo_id": 10883402,
+    "file": "data/meal-photos/house-roast-turkey-breast.jpg",
+    "photographer": "Macedo Fotografo",
+    "photographer_url": "https://www.pexels.com/@macedofotografo",
+    "pexels_url": "https://www.pexels.com/photo/close-up-photo-of-savory-chicken-dish-10883402/",
+    "downloaded_id": 10883402,
+    "alt": "Savory sliced chicken breast with herbs, beautifully styled on a wooden board for culinary appeal."
+  },
+  "house-chicken-wings": {
+    "query": "buffalo wings",
+    "photo_id": 24182616,
+    "file": "data/meal-photos/house-chicken-wings.jpg",
+    "photographer": "Sergio Arreola",
+    "photographer_url": "https://www.pexels.com/@sergio-arreola-208344354",
+    "pexels_url": "https://www.pexels.com/photo/meat-with-sauce-24182616/",
+    "downloaded_id": 24182616,
+    "alt": "Tasty chicken wings served with vegetables and sauce on a wooden plate."
+  },
+  "house-steak-potatoes": {
+    "query": "steak baked potato",
+    "photo_id": 5192423,
+    "file": "data/meal-photos/house-steak-potatoes.jpg",
+    "photographer": "Maor Attias",
+    "photographer_url": "https://www.pexels.com/@maorattias",
+    "pexels_url": "https://www.pexels.com/photo/grilled-meat-and-cooked-vegetables-on-wooden-chopping-board-5192423/",
+    "downloaded_id": 5192423,
+    "alt": "Close-up of a grilled steak with roasted vegetables on a wooden cutting board, perfect for BBQ themes."
+  },
+  "house-salisbury-steak": {
+    "query": "salisbury steak mashed potatoes",
+    "photo_id": 7837694,
+    "file": "data/meal-photos/house-salisbury-steak.jpg",
+    "photographer": "Jess  Ho",
+    "photographer_url": "https://www.pexels.com/@jess-ho-51667983",
+    "pexels_url": "https://www.pexels.com/photo/close-up-shot-of-food-on-the-plate-7837694/",
+    "downloaded_id": 7837694,
+    "alt": "Delicious veggie patties served with mashed potatoes and fresh salad. Perfect for a wholesome meal."
+  },
+  "house-beef-stroganoff": {
+    "query": "beef stroganoff",
+    "photo_id": 33944954,
+    "file": "data/meal-photos/house-beef-stroganoff.jpg",
+    "photographer": "Zhang Thomas",
+    "photographer_url": "https://www.pexels.com/@zhang-thomas-710712620",
+    "pexels_url": "https://www.pexels.com/photo/delicious-beef-tagliatelle-with-fresh-herbs-33944954/",
+    "downloaded_id": 33944954,
+    "alt": "A mouthwatering dish of beef tagliatelle garnished with fresh herbs and spices."
+  },
+  "house-philly-cheesesteak": {
+    "query": "philly cheesesteak",
+    "photo_id": 29839696,
+    "file": "data/meal-photos/house-philly-cheesesteak.jpg",
+    "photographer": "Snappr",
+    "photographer_url": "https://www.pexels.com/@snappr",
+    "pexels_url": "https://www.pexels.com/photo/delicious-philly-cheesesteak-and-fries-29839696/",
+    "downloaded_id": 29839696,
+    "alt": "Mouth-watering Philly cheesesteak with melted cheese and french fries."
+  },
+  "house-taco-salad": {
+    "query": "taco salad",
+    "photo_id": 17320990,
+    "file": "data/meal-photos/house-taco-salad.jpg",
+    "photographer": "Shameel mukkath",
+    "photographer_url": "https://www.pexels.com/@shameel-mukkath-3421394",
+    "pexels_url": "https://www.pexels.com/photo/a-salad-in-a-paper-box-with-tomatoes-lettuce-and-avocado-17320990/",
+    "downloaded_id": 17320990,
+    "alt": "Delicious shrimp taco salad in a paper box with fresh veggies and avocado."
+  },
+  "house-cobb-salad": {
+    "query": "cobb salad",
+    "photo_id": 30700803,
+    "file": "data/meal-photos/house-cobb-salad.jpg",
+    "photographer": "Change C.C",
+    "photographer_url": "https://www.pexels.com/@change-c-c-974768353",
+    "pexels_url": "https://www.pexels.com/photo/delicious-cobb-salad-with-fresh-ingredients-30700803/",
+    "downloaded_id": 30700803,
+    "alt": "A vibrant Cobb salad with chicken, eggs, bacon, cheese, and vegetables on a table."
+  },
+  "house-pork-tenderloin": {
+    "query": "pork tenderloin",
+    "photo_id": 1352269,
+    "file": "data/meal-photos/house-pork-tenderloin.jpg",
+    "photographer": "Lukas Blazek",
+    "photographer_url": "https://www.pexels.com/@goumbik",
+    "pexels_url": "https://www.pexels.com/photo/marinated-meat-with-sauce-on-plate-1352269/",
+    "downloaded_id": 1352269,
+    "alt": "Savor the taste of tender beef with crispy potatoes and creamy mushroom sauce."
+  },
+  "house-ham-dinner": {
+    "query": "glazed ham",
+    "photo_id": 15362097,
+    "file": "data/meal-photos/house-ham-dinner.jpg",
+    "photographer": "Luis Quintero",
+    "photographer_url": "https://www.pexels.com/@jibarofoto",
+    "pexels_url": "https://www.pexels.com/photo/meat-with-fruit-15362097/",
+    "downloaded_id": 15362097,
+    "alt": "Close-up of a baked ham topped with pineapple slices and cherries, perfect for festive meals."
+  },
+  "house-red-beans-rice": {
+    "query": "red beans and rice",
+    "photo_id": 9700895,
+    "file": "data/meal-photos/house-red-beans-rice.jpg",
+    "photographer": "Zig Fotografia",
+    "photographer_url": "https://www.pexels.com/@zig-fotografia-102048118",
+    "pexels_url": "https://www.pexels.com/photo/white-rice-on-the-ceramic-plate-9700895/",
+    "downloaded_id": 9700895,
+    "alt": "Close-up of steaming rice with chili beans on a plate, showcasing savory food."
+  },
+  "house-hot-dogs-beans": {
+    "query": "hot dogs",
+    "photo_id": 4790315,
+    "file": "data/meal-photos/house-hot-dogs-beans.jpg",
+    "photographer": "Anete Lusina",
+    "photographer_url": "https://www.pexels.com/@anete-lusina",
+    "pexels_url": "https://www.pexels.com/photo/cooked-food-on-the-plate-4790315/",
+    "downloaded_id": 4790315,
+    "alt": "Hot dogs with American flags on a plate, perfect for a Fourth of July celebration."
+  },
+  "house-veggie-stir-fry": {
+    "query": "vegetable fried rice",
+    "photo_id": 32489477,
+    "file": "data/meal-photos/house-veggie-stir-fry.jpg",
+    "photographer": "Karthik Achar",
+    "photographer_url": "https://www.pexels.com/@karthik-achar-1037453",
+    "pexels_url": "https://www.pexels.com/photo/delicious-indian-fried-rice-in-traditional-bowl-32489477/",
+    "downloaded_id": 32489477,
+    "alt": "A flavorful serving of Indian fried rice with vegetables in a traditional metal bowl, ideal for food enthusiasts."
+  },
+  "house-black-bean-burgers": {
+    "query": "black bean burger",
+    "photo_id": 33253821,
+    "file": "data/meal-photos/house-black-bean-burgers.jpg",
+    "photographer": "Busenur Demirkan",
+    "photographer_url": "https://www.pexels.com/@buselliyy",
+    "pexels_url": "https://www.pexels.com/photo/gourmet-burger-with-fries-on-rustic-table-33253821/",
+    "downloaded_id": 33253821,
+    "alt": "Delicious gourmet burger and crispy fries served on a rustic table, perfect for food lovers."
+  },
+  "house-veggie-pizza": {
+    "query": "vegetable pizza",
+    "photo_id": 5640015,
+    "file": "data/meal-photos/house-veggie-pizza.jpg",
+    "photographer": "Shameel mukkath",
+    "photographer_url": "https://www.pexels.com/@shameel-mukkath-3421394",
+    "pexels_url": "https://www.pexels.com/photo/pizza-with-green-leaves-on-brown-wooden-table-5640015/",
+    "downloaded_id": 5640015,
+    "alt": "Top view of a colorful vegetarian pizza on a rustic wooden board, perfect for food lovers."
+  },
+  "house-eggplant-parmesan": {
+    "query": "eggplant parmesan",
+    "photo_id": 1707917,
+    "file": "data/meal-photos/house-eggplant-parmesan.jpg",
+    "photographer": "Melanie Dompierre",
+    "photographer_url": "https://www.pexels.com/@skilletsandpots",
+    "pexels_url": "https://www.pexels.com/photo/plated-grilled-meal-1707917/",
+    "downloaded_id": 1707917,
+    "alt": "Delicious baked eggplant parmesan dish with cheese and tomato sauce in a red tray."
+  },
+  "house-bean-burritos": {
+    "query": "bean burrito",
+    "photo_id": 27588767,
+    "file": "data/meal-photos/house-bean-burritos.jpg",
+    "photographer": "Snappr",
+    "photographer_url": "https://www.pexels.com/@snappr",
+    "pexels_url": "https://www.pexels.com/photo/mexican-food-27588767/",
+    "downloaded_id": 27588767,
+    "alt": "Tasty Mexican burrito split open to show filling on a rustic clay plate."
+  },
+  "house-oatmeal-berries": {
+    "query": "oatmeal berries",
+    "photo_id": 27850092,
+    "file": "data/meal-photos/house-oatmeal-berries.jpg",
+    "photographer": "Livilla Latini",
+    "photographer_url": "https://www.pexels.com/@livilla-latini-1678510737",
+    "pexels_url": "https://www.pexels.com/photo/a-bowl-of-oatmeal-with-berries-and-raspberries-27850092/",
+    "downloaded_id": 27850092,
+    "alt": "Delicious and healthy oatmeal topped with fresh berries, perfect for a nutritious breakfast."
+  },
+  "house-biscuits-gravy": {
+    "query": "biscuits and gravy breakfast",
+    "photo_id": 36903813,
+    "file": "data/meal-photos/house-biscuits-gravy.jpg",
+    "photographer": "Gu Ko",
+    "photographer_url": "https://www.pexels.com/@gu-ko-2150570603",
+    "pexels_url": "https://www.pexels.com/photo/freshly-baked-biscuits-on-wooden-plate-36903813/",
+    "downloaded_id": 36903813,
+    "alt": "Golden, homemade biscuits arranged on a wooden plate, ready to enjoy."
+  },
+  "house-veggie-omelet": {
+    "query": "vegetable omelette",
+    "photo_id": 1437268,
+    "file": "data/meal-photos/house-veggie-omelet.jpg",
+    "photographer": "Engin Akyurt",
+    "photographer_url": "https://www.pexels.com/@enginakyurt",
+    "pexels_url": "https://www.pexels.com/photo/selective-focus-photography-of-omelette-with-toppings-1437268/",
+    "downloaded_id": 1437268,
+    "alt": "Delicious and vibrant omelette topped with fresh tomatoes, olives, and cheese on a plate."
+  },
+  "house-yogurt-parfaits": {
+    "query": "yogurt parfait",
+    "photo_id": 13689771,
+    "file": "data/meal-photos/house-yogurt-parfaits.jpg",
+    "photographer": "Daniel Torobekov",
+    "photographer_url": "https://www.pexels.com/@alohaphotostudio",
+    "pexels_url": "https://www.pexels.com/photo/dessert-in-a-glass-13689771/",
+    "downloaded_id": 13689771,
+    "alt": "Delicious blueberry yogurt parfait layered with granola, served in a glass on a wooden board."
+  },
+  "house-mashed-potatoes": {
+    "query": "mashed potatoes",
+    "photo_id": 30635680,
+    "file": "data/meal-photos/house-mashed-potatoes.jpg",
+    "photographer": "IARA MELO",
+    "photographer_url": "https://www.pexels.com/@iara-melo-558346607",
+    "pexels_url": "https://www.pexels.com/photo/delicious-creamy-mashed-potatoes-in-white-bowl-30635680/",
+    "downloaded_id": 30635680,
+    "alt": "Top-down view of creamy mashed potatoes garnished with scallion in a white bowl."
+  },
+  "house-green-bean-casserole": {
+    "query": "green bean casserole",
+    "photo_id": 32039641,
+    "file": "data/meal-photos/house-green-bean-casserole.jpg",
+    "photographer": "Sylwester Ficek",
+    "photographer_url": "https://www.pexels.com/@sylwester-ficek-154797634",
+    "pexels_url": "https://www.pexels.com/photo/cheesy-vegetable-baked-casserole-in-white-dish-32039641/",
+    "downloaded_id": 32039641,
+    "alt": "Delicious baked vegetable casserole topped with cheese in a white dish on a wooden board."
+  },
+  "house-cornbread": {
+    "query": "cornbread",
+    "photo_id": 9928325,
+    "file": "data/meal-photos/house-cornbread.jpg",
+    "photographer": "Dasha Klimova",
+    "photographer_url": "https://www.pexels.com/@doraklimova",
+    "pexels_url": "https://www.pexels.com/photo/photo-of-brown-bread-9928325/",
+    "downloaded_id": 9928325,
+    "alt": "Top view of a freshly baked loaf of bread on parchment paper, showcasing its golden crust and texture."
+  }
+}

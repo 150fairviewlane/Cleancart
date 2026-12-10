@@ -21,6 +21,7 @@ function MealCard({ meal, category, fit, selected, servings, onToggle, onServing
   return (
     <div className={`group relative flex flex-col overflow-hidden rounded-[20px] bg-white transition ${
       selected ? "shadow-[0_0_0_3px_var(--color-leaf),0_8px_20px_rgba(47,107,74,0.18)]" : "shadow-[0_0_0_1px_var(--color-line)] hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_var(--color-line),0_10px_24px_rgba(28,43,34,0.12)]"}`}>
+      <div className="relative">
       <button type="button" onClick={onToggle} aria-pressed={selected} aria-label={`${selected ? "Remove" : "Add"} ${meal.title}`}
         className="relative block aspect-[4/3] w-full overflow-hidden text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-leaf/40">
         <MealPhoto meal={meal} category={category} className={`h-full w-full transition duration-300 group-hover:scale-[1.03] ${blocked && !selected ? "opacity-70 grayscale-[40%]" : ""}`} />
@@ -32,6 +33,13 @@ function MealCard({ meal, category, fit, selected, servings, onToggle, onServing
           <span className="absolute bottom-2 left-2 rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] text-muted">USDA MyPlate Kitchen</span>
         )}
       </button>
+      {meal.image_url && meal.image_credit && meal.image_source_url && (
+        <a href={meal.image_source_url} target="_blank" rel="noreferrer"
+          className="absolute bottom-2 right-2 max-w-[70%] truncate rounded-md bg-black/35 px-1.5 py-0.5 text-[10px] text-white/90 hover:bg-black/55">
+          {meal.image_credit.replace(/^Photo: /, "📷 ")}
+        </a>
+      )}
+      </div>
       <div className="flex flex-1 flex-col gap-2 p-3.5 sm:p-4">
         <button type="button" onClick={onToggle} className="text-left font-display text-lg leading-tight font-semibold sm:text-xl">{meal.title}</button>
         {fit && (fit.good.length > 0 || fit.warn.length > 0 || blocked) && (
