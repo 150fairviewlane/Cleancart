@@ -351,12 +351,11 @@
   },
   "house-potato-soup": {
     "query": "creamy potato soup",
-    "photo_id": null,
+    "photo_id": 15813478,
     "file": "data/meal-photos/house-potato-soup.jpg",
     "photographer": "Nobleseed Nobleseed",
     "photographer_url": "https://www.pexels.com/@nobleseed",
     "pexels_url": "https://www.pexels.com/photo/loaded-baked-potato-with-cheese-and-bacon-34495400/",
-    "review": true,
     "downloaded_id": 34495400,
     "alt": "Mouthwatering baked potato topped with melted cheese and crispy bacon bits."
   },
@@ -452,12 +451,11 @@
   },
   "house-chicken-and-dumplings": {
     "query": "chicken dumpling stew",
-    "photo_id": null,
+    "photo_id": 35156470,
     "file": "data/meal-photos/house-chicken-and-dumplings.jpg",
     "photographer": "Gu Ko",
     "photographer_url": "https://www.pexels.com/@gu-ko-2150570603",
     "pexels_url": "https://www.pexels.com/photo/homemade-dumplings-on-cooking-mat-36903848/",
-    "review": true,
     "downloaded_id": 36903848,
     "alt": "A selection of freshly prepared dumplings neatly arranged on a cooking mat indoors."
   },
@@ -683,12 +681,11 @@
   },
   "house-biscuits-gravy": {
     "query": "biscuits and gravy breakfast",
-    "photo_id": null,
+    "photo_id": 36903813,
     "file": "data/meal-photos/house-biscuits-gravy.jpg",
     "photographer": "Natalia Olivera",
     "photographer_url": "https://www.pexels.com/@nataliaolivera",
     "pexels_url": "https://www.pexels.com/photo/freshly-baked-homemade-biscuits-in-paper-bag-30666792/",
-    "review": true,
     "downloaded_id": 30666792,
     "alt": "Close-up of homemade biscuits in a brown paper bag, showcasing a warm, rustic look."
   },
@@ -734,12 +731,11 @@
   },
   "house-cornbread": {
     "query": "cornbread",
-    "photo_id": null,
+    "photo_id": 9928325,
     "file": "data/meal-photos/house-cornbread.jpg",
     "photographer": "Ederik Palencia Ferreira",
     "photographer_url": "https://www.pexels.com/@ederik-palencia-ferreira-41034477",
     "pexels_url": "https://www.pexels.com/photo/close-up-shot-of-asparagus-frittata-7442460/",
-    "review": true,
     "downloaded_id": 7442460,
     "alt": "Close-up of a delicious asparagus frittata paired with cornbread, a perfect breakfast choice."
   }
