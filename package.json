@@ -14,7 +14,6 @@
     "monitor": "node jobs/reformulationMonitor.js",
     "test": "node --test \"test/*.test.js\"",
     "meal:image": "node scripts/setMealImage.js",
-    "preimport:myplate": "npm install --no-audit --no-fund",
     "import:myplate": "node scripts/importMyPlate.js"
   },
   "dependencies": {
