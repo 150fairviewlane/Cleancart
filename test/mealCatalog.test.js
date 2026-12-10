@@ -85,5 +85,5 @@ test("every house meal parses into a full record", () => {
     const parsed = m.ingredients.map(parseIngredient);
     for (const p of parsed) assert.ok(p.name && p.name.length > 1, `${m.title}: ${p.raw}`);
   }
-  assert.ok(HOUSE_MEALS.length >= 30);
+  assert.ok(HOUSE_MEALS.length >= 70);
 });

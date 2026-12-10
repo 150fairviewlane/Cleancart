@@ -93,7 +93,7 @@ for anything not in the picker, and same-named items from both are merged.
 - **Meals table**: `meals` holds title, category, servings, structured ingredients, nutrition per serving,
   allergens, diet flags, tags and the source credit. Photos are stored in `meal_images` (in the database,
   because Replit deployments don't keep files written at runtime) and served from `/api/meals/:slug/image`.
-- **House staples**: `data/houseMeals.js` has 32 American staples (chicken parm, beef stew, meatloaf, tacos…).
+- **House staples**: `data/houseMeals.js` has 74 American staples (chicken parm, beef stew, meatloaf, tacos, chowder, enchiladas, pot roast…).
   They're re-seeded on every start and show a "Photo coming soon" tile until a photo is added:
   `npm run meal:image -- house-chicken-parmesan ./chicken-parm.jpg --credit "CleanCart"`
 - **USDA MyPlate Kitchen import** (one-time): `npm run import:myplate -- --dry-run --limit 20` to preview,
