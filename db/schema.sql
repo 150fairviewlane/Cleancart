@@ -58,3 +58,44 @@ CREATE TABLE IF NOT EXISTS monitor_runs (
   news_brands   TEXT[] NOT NULL DEFAULT '{}',
   notes         TEXT
 );
+
+-- Meal catalog for the visual meal picker. Each meal carries a structured
+-- ingredient list, so picked meals skip the Claude expansion step.
+--   origin = 'myplate' : imported by scripts/importMyPlate.js (federal sources only)
+--   origin = 'house'   : our own staples, seeded from data/houseMeals.js
+CREATE TABLE IF NOT EXISTS meals (
+  slug           VARCHAR(140) PRIMARY KEY,   -- e.g. myplate-beef-stew, house-chicken-parmesan
+  origin         VARCHAR(20) NOT NULL,       -- myplate | house
+  title          TEXT NOT NULL,
+  category       VARCHAR(40) NOT NULL,       -- see services/mealCatalog.js MEAL_CATEGORIES
+  description    TEXT,
+  servings       INTEGER NOT NULL DEFAULT 4, -- servings the ingredient amounts make
+  serving_size_g INTEGER,                    -- grams per serving, when the source gives it
+  ingredients    JSONB NOT NULL,             -- [{raw, name, search_query, quantity, unit, aisle, kind, pantry, optional}]
+  directions     JSONB NOT NULL DEFAULT '[]',
+  nutrition      JSONB,                      -- per serving: calories, sodium_mg, ...
+  allergens      TEXT[] NOT NULL DEFAULT '{}',
+  diet_flags     TEXT[] NOT NULL DEFAULT '{}',
+  tags           TEXT[] NOT NULL DEFAULT '{}', -- lower_sodium, high_protein, ...
+  source_name    TEXT,                       -- the recipe's own "Source:" text
+  source_url     TEXT,
+  credit         TEXT,                       -- shown on the card, e.g. "Recipe: USDA MyPlate Kitchen"
+  has_image      BOOLEAN NOT NULL DEFAULT FALSE,
+  image_credit   TEXT,
+  active         BOOLEAN NOT NULL DEFAULT TRUE,
+  imported_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_meals_category ON meals (category);
+
+-- Meal photos live in the database (not on disk), because Replit
+-- deployments do not keep files written at runtime.
+CREATE TABLE IF NOT EXISTS meal_images (
+  slug          VARCHAR(140) PRIMARY KEY REFERENCES meals(slug) ON DELETE CASCADE,
+  content_type  VARCHAR(40) NOT NULL,
+  bytes         BYTEA NOT NULL,
+  sha256        CHAR(64) NOT NULL,
+  original_url  TEXT,
+  fetched_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

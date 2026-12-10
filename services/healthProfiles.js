@@ -115,7 +115,7 @@ export const HEALTH_CONDITIONS = [
     group: "Digestive",
     rules: [
       { effect: "warn", test: has(SPICY), reason: "Spicy, a common reflux trigger" },
-      { effect: "warn", test: has(/\b(tomato|marinara|salsa|orange|lemon|lime|grapefruit|vinegar)\b/), reason: "Acidic" },
+      { effect: "warn", test: has(/\b(tomato(es)?|marinara|salsa|oranges?|lemons?|limes?|grapefruits?|vinegar)\b/), reason: "Acidic" },
       { effect: "warn", test: nut("fat_g", 17.5), reason: "High fat" },
       { effect: "warn", test: has(/\b(peppermint|chocolate|cocoa|coffee|caffeine|carbonated)\b/), reason: "Common reflux trigger" },
     ],

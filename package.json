@@ -12,12 +12,15 @@
     "build": "vite build",
     "start": "node server.js",
     "monitor": "node jobs/reformulationMonitor.js",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "import:myplate": "node scripts/importMyPlate.js",
+    "meal:image": "node scripts/setMealImage.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
     "@tailwindcss/vite": "^4.1.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "cheerio": "^1.2.0",
     "concurrently": "^9.2.0",
     "express": "^5.1.0",
     "express-rate-limit": "^8.0.0",

@@ -12,6 +12,9 @@ import { runPipeline, validateBuildRequest } from "./services/pipeline.js";
 import { expireProduct } from "./services/ingredientVetter.js";
 import { BAN_CATEGORIES, DEFAULT_BANS } from "./services/banList.js";
 import { DIETS, ALLERGENS } from "./services/dietFilters.js";
+import { listMeals, getMealImage, seedHouseMeals } from "./services/mealStore.js";
+import { MEAL_CATEGORIES, TAG_LABELS, mealFit } from "./services/mealCatalog.js";
+import { sanitizeConditions } from "./services/healthProfiles.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -68,6 +71,52 @@ app.post("/api/build-list", buildLimiter, async (req, res) => {
   res.end();
 });
 
+// ---------- Meal picker ----------
+app.get("/api/meals", lightLimiter, async (_req, res) => {
+  try {
+    const meals = await listMeals();
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.json({
+      categories: MEAL_CATEGORIES,
+      tagLabels: TAG_LABELS,
+      meals: meals.map(({ ingredients, ...m }) => ({
+        ...m, ingredient_names: ingredients.filter((i) => !i.pantry).map((i) => i.name),
+      })),
+    });
+  } catch (err) {
+    console.error("[meals]", err.message);
+    res.status(500).json({ error: "Could not load meals." });
+  }
+});
+
+// The health profile stays in the browser; it is sent in the body, never the URL.
+app.post("/api/meals/fit", lightLimiter, async (req, res) => {
+  const pick = (arr, allowed) => (Array.isArray(arr) ? arr.filter((k) => allowed.some((a) => a.key === k)) : []);
+  const profile = {
+    conditions: sanitizeConditions(req.body?.conditions),
+    allergens: pick(req.body?.allergens, ALLERGENS),
+    diets: pick(req.body?.diets, DIETS),
+  };
+  try {
+    const meals = await listMeals();
+    res.json({ fit: Object.fromEntries(meals.map((m) => [m.slug, mealFit(m, profile)])) });
+  } catch (err) {
+    console.error("[meals/fit]", err.message);
+    res.status(500).json({ error: "Could not check meals." });
+  }
+});
+
+app.get("/api/meals/:slug/image", async (req, res) => {
+  if (!/^[a-z0-9-]{1,140}$/.test(req.params.slug)) return res.status(400).end();
+  const img = await getMealImage(req.params.slug).catch(() => null);
+  if (!img) return res.status(404).end();
+  const etag = `"${img.sha256.slice(0, 16)}"`;
+  res.setHeader("ETag", etag);
+  res.setHeader("Cache-Control", "public, max-age=604800, immutable");
+  if (req.headers["if-none-match"] === etag) return res.status(304).end();
+  res.type(img.content_type).send(img.bytes);
+});
+
 app.post("/api/cart-link", lightLimiter, (req, res) => {
   let retailer;
   try { retailer = getRetailer(req.body?.retailer || DEFAULT_RETAILER); } catch (e) { return res.status(400).json({ error: e.message }); }
@@ -94,6 +143,7 @@ if (existsSync(dist)) {
 
 const port = Number(process.env.PORT) || 3000;
 await initDb();
+await seedHouseMeals().then((n) => console.log(`[meals] ${n} house meals seeded`), (e) => console.error("[meals] seed failed:", e.message));
 app.listen(port, "0.0.0.0", () => {
   console.log(`CleanCart API on :${port}${demoMode() ? " (demo mode: SERPAPI_KEY not set)" : ""}`);
 });
