@@ -35,7 +35,7 @@ await rm(candDir, { recursive: true, force: true });
 for (const [slug, m] of Object.entries(manifest)) {
   if (!m.review) continue;
   await mkdir(candDir, { recursive: true });
-  const { photos } = await pexels(`search?query=${encodeURIComponent(m.query)}&orientation=landscape&per_page=12`);
+  const { photos } = await pexels(`search?query=${encodeURIComponent(m.query)}&orientation=landscape&per_page=8`);
   for (const p of photos) {
     const img = await fetch(`${p.src.original}?auto=compress&cs=tinysrgb&fit=crop&w=320&h=240`);
     if (img.ok) await writeFile(path.join(candDir, `${slug}__${p.id}.jpg`), Buffer.from(await img.arrayBuffer()));

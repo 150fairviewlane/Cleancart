@@ -21,36 +21,33 @@
   },
   "house-meatloaf": {
     "query": "meatloaf slice",
-    "photo_id": null,
+    "photo_id": 76227,
     "file": "data/meal-photos/house-meatloaf.jpg",
     "photographer": "Zoltan Istella",
     "photographer_url": "https://www.pexels.com/@zoltan-istella-2151262287",
     "pexels_url": "https://www.pexels.com/photo/delicious-meatloaf-with-egg-and-zesty-potatoes-31673752/",
     "downloaded_id": 31673752,
-    "alt": "Tasty meatloaf with egg centerpiece served with potatoes. Perfect for a hearty meal.",
-    "review": true
+    "alt": "Tasty meatloaf with egg centerpiece served with potatoes. Perfect for a hearty meal."
   },
   "house-spaghetti-meatballs": {
     "query": "spaghetti meatballs tomato sauce",
-    "photo_id": null,
+    "photo_id": 12720645,
     "file": "data/meal-photos/house-spaghetti-meatballs.jpg",
     "photographer": "foxy tati",
     "photographer_url": "https://www.pexels.com/@foxy-tati-1963297379",
     "pexels_url": "https://www.pexels.com/photo/gourmet-plateau-of-spaghetti-and-meatballs-34480434/",
     "downloaded_id": 34480434,
-    "alt": "A gourmet dish featuring spaghetti with creamy sauce and meatballs served on a white plate.",
-    "review": true
+    "alt": "A gourmet dish featuring spaghetti with creamy sauce and meatballs served on a white plate."
   },
   "house-chili": {
     "query": "chili beans bowl",
-    "photo_id": null,
+    "photo_id": 7111387,
     "file": "data/meal-photos/house-chili.jpg",
     "photographer": "Magda Ehlers",
     "photographer_url": "https://www.pexels.com/@magda-ehlers-pexels",
     "pexels_url": "https://www.pexels.com/photo/hearty-mexican-chili-with-tortilla-and-avocado-32667184/",
     "downloaded_id": 32667184,
-    "alt": "A bowl of hearty Mexican chili topped with avocado, served with tortilla on a wooden table.",
-    "review": true
+    "alt": "A bowl of hearty Mexican chili topped with avocado, served with tortilla on a wooden table."
   },
   "house-beef-tacos": {
     "query": "beef tacos",
@@ -104,36 +101,33 @@
   },
   "house-cheeseburgers": {
     "query": "cheeseburger bun",
-    "photo_id": null,
+    "photo_id": 4080534,
     "file": "data/meal-photos/house-cheeseburgers.jpg",
     "photographer": "Thiago Miranda",
     "photographer_url": "https://www.pexels.com/@thfotodesign",
     "pexels_url": "https://www.pexels.com/photo/cheese-on-burger-patties-on-a-griller-11220676/",
     "downloaded_id": 11220676,
-    "alt": "Close-up of cheeseburgers cooking on a charcoal barbecue grill, perfect for outdoor summer gatherings.",
-    "review": true
+    "alt": "Close-up of cheeseburgers cooking on a charcoal barbecue grill, perfect for outdoor summer gatherings."
   },
   "house-grilled-cheese-tomato-soup": {
     "query": "grilled cheese sandwich tomato soup",
-    "photo_id": null,
+    "photo_id": 40135584,
     "file": "data/meal-photos/house-grilled-cheese-tomato-soup.jpg",
     "photographer": "Roberto  Muñoz",
     "photographer_url": "https://www.pexels.com/@roberto-munoz-328307461",
     "pexels_url": "https://www.pexels.com/photo/delicious-healthy-meal-13883710/",
     "downloaded_id": 13883710,
-    "alt": "Top view of a healthy vegetarian meal featuring grilled cheese and vegetable soup. Perfect for a wholesome dinner.",
-    "review": true
+    "alt": "Top view of a healthy vegetarian meal featuring grilled cheese and vegetable soup. Perfect for a wholesome dinner."
   },
   "house-shepherds-pie": {
     "query": "shepherd's pie mashed potato",
-    "photo_id": null,
+    "photo_id": 8743085,
     "file": "data/meal-photos/house-shepherds-pie.jpg",
     "photographer": "Esra Bürcün Erşahin",
     "photographer_url": "https://www.pexels.com/@esraburcunersahin",
     "pexels_url": "https://www.pexels.com/photo/shepherds-and-flock-in-snowy-landscape-39236555/",
     "downloaded_id": 39236555,
-    "alt": "Aerial view of shepherds guiding sheep in a snowy field, with a dog and horse.",
-    "review": true
+    "alt": "Aerial view of shepherds guiding sheep in a snowy field, with a dog and horse."
   },
   "house-chicken-pot-pie": {
     "query": "chicken pot pie",
@@ -147,14 +141,13 @@
   },
   "house-lasagna": {
     "query": "lasagna slice",
-    "photo_id": null,
+    "photo_id": 13823542,
     "file": "data/meal-photos/house-lasagna.jpg",
     "photographer": "Christian Moises Pahati",
     "photographer_url": "https://www.pexels.com/@christian-moises-pahati-3856199",
     "pexels_url": "https://www.pexels.com/photo/baked-lasagna-on-a-disposable-food-tray-5724557/",
     "downloaded_id": 5724557,
-    "alt": "A freshly baked lasagna with golden cheese crust captured from above in a foil tray.",
-    "review": true
+    "alt": "A freshly baked lasagna with golden cheese crust captured from above in a foil tray."
   },
   "house-chicken-alfredo": {
     "query": "fettuccine alfredo chicken",
@@ -178,14 +171,13 @@
   },
   "house-sloppy-joes": {
     "query": "sloppy joe",
-    "photo_id": null,
+    "photo_id": 37228372,
     "file": "data/meal-photos/house-sloppy-joes.jpg",
     "photographer": "Tolga Aslantürk",
     "photographer_url": "https://www.pexels.com/@tolgaaslanturk",
     "pexels_url": "https://www.pexels.com/photo/toasted-sandwiches-beside-fried-french-fries-11256670/",
     "downloaded_id": 11256670,
-    "alt": "A delectable toasted sandwich paired with crispy golden French fries, perfect for a lunch snack.",
-    "review": true
+    "alt": "A delectable toasted sandwich paired with crispy golden French fries, perfect for a lunch snack."
   },
   "house-baked-salmon": {
     "query": "baked salmon lemon",
@@ -209,14 +201,13 @@
   },
   "house-pork-chops": {
     "query": "grilled pork chop",
-    "photo_id": null,
+    "photo_id": 20527110,
     "file": "data/meal-photos/house-pork-chops.jpg",
     "photographer": "Bulat Khamitov",
     "photographer_url": "https://www.pexels.com/@bulat",
     "pexels_url": "https://www.pexels.com/photo/seasoned-and-sliced-pork-on-a-chopping-board-5500663/",
     "downloaded_id": 5500663,
-    "alt": "Freshly seasoned pork chops with spices on a wooden chopping board, ready for cooking.",
-    "review": true
+    "alt": "Freshly seasoned pork chops with spices on a wooden chopping board, ready for cooking."
   },
   "house-stuffed-peppers": {
     "query": "stuffed bell peppers",
@@ -250,14 +241,13 @@
   },
   "house-blt": {
     "query": "bacon lettuce tomato sandwich",
-    "photo_id": null,
+    "photo_id": 3129826,
     "file": "data/meal-photos/house-blt.jpg",
     "photographer": "Malcolm Garret",
     "photographer_url": "https://www.pexels.com/@malcolm-garret-3023588",
     "pexels_url": "https://www.pexels.com/photo/photo-of-food-on-white-plate-9840180/",
     "downloaded_id": 9840180,
-    "alt": "Top view of a BLT sandwich with crispy potatoes and dips on a plate.",
-    "review": true
+    "alt": "Top view of a BLT sandwich with crispy potatoes and dips on a plate."
   },
   "house-pancakes": {
     "query": "pancakes stack",
@@ -281,47 +271,43 @@
   },
   "house-bacon-eggs": {
     "query": "bacon and eggs",
-    "photo_id": null,
+    "photo_id": 15200487,
     "file": "data/meal-photos/house-bacon-eggs.jpg",
     "photographer": "Ketut Subiyanto",
     "photographer_url": "https://www.pexels.com/@ketut-subiyanto",
     "pexels_url": "https://www.pexels.com/photo/eggs-and-bacon-for-breakfast-4746562/",
     "downloaded_id": 4746562,
-    "alt": "A casual breakfast scene with bacon, eggs, toast, and coffee shared by two people.",
-    "review": true
+    "alt": "A casual breakfast scene with bacon, eggs, toast, and coffee shared by two people."
   },
   "house-breakfast-burritos": {
     "query": "breakfast burrito",
-    "photo_id": null,
+    "photo_id": 29333173,
     "file": "data/meal-photos/house-breakfast-burritos.jpg",
     "photographer": "Polina Tankilevitch",
     "photographer_url": "https://www.pexels.com/@polina-tankilevitch",
     "pexels_url": "https://www.pexels.com/photo/a-person-holding-burrito-5848079/",
     "downloaded_id": 5848079,
-    "alt": "Delicious breakfast burrito with eggs and cheese held by hands.",
-    "review": true
+    "alt": "Delicious breakfast burrito with eggs and cheese held by hands."
   },
   "house-jambalaya": {
     "query": "jambalaya rice",
-    "photo_id": null,
+    "photo_id": 31710628,
     "file": "data/meal-photos/house-jambalaya.jpg",
     "photographer": "Dreamscolor Media",
     "photographer_url": "https://www.pexels.com/@dreamscolor",
     "pexels_url": "https://www.pexels.com/photo/lunch-at-classic-french-restaurant-and-bakery-c-est-la-vie-19029457/",
     "downloaded_id": 19029457,
-    "alt": "Close-up of a savory pasta dish topped with fresh herbs and cheese.",
-    "review": true
+    "alt": "Close-up of a savory pasta dish topped with fresh herbs and cheese."
   },
   "house-shrimp-and-grits": {
     "query": "shrimp grits",
-    "photo_id": null,
+    "photo_id": 7636383,
     "file": "data/meal-photos/house-shrimp-and-grits.jpg",
     "photographer": "Valeria Boltneva",
     "photographer_url": "https://www.pexels.com/@valeriya",
     "pexels_url": "https://www.pexels.com/photo/close-up-of-a-bowl-of-raw-shrimps-21771249/",
     "downloaded_id": 21771249,
-    "alt": "High-quality close-up of raw shrimps in a blue bowl, perfect for seafood-themed culinary projects.",
-    "review": true
+    "alt": "High-quality close-up of raw shrimps in a blue bowl, perfect for seafood-themed culinary projects."
   },
   "house-chicken-stir-fry": {
     "query": "chicken broccoli stir fry",
@@ -332,5 +318,383 @@
     "pexels_url": "https://www.pexels.com/photo/colorful-asian-stir-fry-with-vegetables-and-noodles-29145757/",
     "downloaded_id": 29145757,
     "alt": "Delicious Asian stir fry noodles with vibrant vegetables in a decorative bowl on a rustic surface."
+  },
+  "house-turkey-chili": {
+    "query": "white bean chicken chili",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-vegetable-beef-soup": {
+    "query": "vegetable beef soup",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-split-pea-soup": {
+    "query": "split pea soup",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-potato-soup": {
+    "query": "potato soup bacon cheese",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-clam-chowder": {
+    "query": "clam chowder",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-minestrone": {
+    "query": "minestrone soup",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-chicken-tortilla-soup": {
+    "query": "tortilla soup",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-baked-ziti": {
+    "query": "baked ziti",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-goulash": {
+    "query": "macaroni ground beef tomato",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-tuna-casserole": {
+    "query": "tuna noodle casserole",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-shrimp-scampi": {
+    "query": "shrimp scampi pasta",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-fish-tacos": {
+    "query": "fish tacos",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-salmon-patties": {
+    "query": "salmon cakes",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-chicken-and-dumplings": {
+    "query": "chicken and dumplings",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-chicken-enchiladas": {
+    "query": "enchiladas",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-bbq-chicken": {
+    "query": "bbq chicken corn on the cob",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-chicken-salad-sandwiches": {
+    "query": "chicken salad sandwich",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-turkey-meatballs": {
+    "query": "zucchini noodles meatballs",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-roast-turkey-breast": {
+    "query": "roast turkey breast",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-chicken-wings": {
+    "query": "buffalo wings",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-steak-potatoes": {
+    "query": "steak baked potato",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-salisbury-steak": {
+    "query": "salisbury steak mashed potatoes",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-beef-stroganoff": {
+    "query": "beef stroganoff",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-philly-cheesesteak": {
+    "query": "philly cheesesteak",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-taco-salad": {
+    "query": "taco salad",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-cobb-salad": {
+    "query": "cobb salad",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-pork-tenderloin": {
+    "query": "pork tenderloin",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-ham-dinner": {
+    "query": "glazed ham",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-red-beans-rice": {
+    "query": "red beans and rice",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-hot-dogs-beans": {
+    "query": "hot dogs",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-veggie-stir-fry": {
+    "query": "vegetable fried rice",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-black-bean-burgers": {
+    "query": "black bean burger",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-veggie-pizza": {
+    "query": "vegetable pizza",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-eggplant-parmesan": {
+    "query": "eggplant parmesan",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-bean-burritos": {
+    "query": "bean burrito",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-oatmeal-berries": {
+    "query": "oatmeal berries",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-biscuits-gravy": {
+    "query": "biscuits and gravy",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-veggie-omelet": {
+    "query": "vegetable omelette",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-yogurt-parfaits": {
+    "query": "yogurt parfait",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-mashed-potatoes": {
+    "query": "mashed potatoes",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-green-bean-casserole": {
+    "query": "green bean casserole",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
+  },
+  "house-cornbread": {
+    "query": "cornbread skillet",
+    "photo_id": null,
+    "file": null,
+    "photographer": null,
+    "photographer_url": null,
+    "pexels_url": null,
+    "review": true
   }
 }

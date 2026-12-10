@@ -18,8 +18,12 @@ export async function loadPhotoManifest() {
 
 export async function syncHouseMealPhotos() {
   const manifest = await loadPhotoManifest();
-  const entries = Object.entries(manifest).filter(([, m]) => m.file && m.photographer);
-  if (!entries.length) return 0;
+  const ready = Object.entries(manifest).filter(([, m]) => m.file && m.photographer);
+  if (!ready.length) return 0;
+  // Only meals that exist (the photo list can run ahead of data/houseMeals.js).
+  const known = await query(`SELECT slug FROM meals WHERE slug = ANY($1)`, [ready.map(([s]) => s)]);
+  const have = new Set(known.rows.map((r) => r.slug));
+  const entries = ready.filter(([s]) => have.has(s));
   const { rows } = await query(`SELECT slug, sha256 FROM meal_images WHERE slug = ANY($1)`, [entries.map(([s]) => s)]);
   const current = new Map(rows.map((r) => [r.slug, r.sha256]));
   let saved = 0;
