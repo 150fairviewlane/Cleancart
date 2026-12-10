@@ -39,7 +39,8 @@ jobs:
           node scripts/fetchPexelsPhotos.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - name: Commit photos
         run: |
-          git add -A data/houseMealPhotos.json data/meal-photos data/pexels-candidates
+          git add -A data/houseMealPhotos.json data/meal-photos
+          if [ -d data/pexels-candidates ] || git ls-files --error-unmatch data/pexels-candidates >/dev/null 2>&1; then git add -A data/pexels-candidates; fi
           if git diff --cached --quiet; then echo "No photo changes."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"

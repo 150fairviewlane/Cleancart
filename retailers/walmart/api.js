@@ -23,20 +23,21 @@ function mapSearchResult(r) {
     thumbnail: r.thumbnail ?? null,
     url: r.product_page_url || `https://www.walmart.com/ip/${r.us_item_id}`,
     sponsored: Boolean(r.sponsored),
+    in_stock: !r.out_of_stock,
     rating: r.rating ?? null,
-    _out_of_stock: Boolean(r.out_of_stock),
     _seller: r.seller_name ?? null,
   };
 }
 
-export async function search(searchQuery, { storeId, limit }) {
-  const data = await serpLimit(() => fetchJson(serpUrl({ engine: "walmart", query: searchQuery, store_id: storeId })));
+export async function search(searchQuery, { storeId, limit, page }) {
+  const data = await serpLimit(() => fetchJson(serpUrl({ engine: "walmart", query: searchQuery, store_id: storeId, page: page > 1 ? page : undefined })));
   return (data.organic_results || [])
     .map(mapSearchResult)
-    // Out-of-stock items and third-party marketplace sellers aren't on the local shelf.
-    .filter((r) => r.item_id && !r._out_of_stock && (!r._seller || /walmart/i.test(r._seller)))
+    // Third-party marketplace sellers aren't on the local shelf. Out-of-stock
+    // items are kept (flagged) so the app can say what's missing.
+    .filter((r) => r.item_id && (!r._seller || /walmart/i.test(r._seller)))
     .slice(0, limit)
-    .map(({ _out_of_stock, _seller, ...r }) => r);
+    .map(({ _seller, ...r }) => r);
 }
 
 export async function getProductDetails({ item_id, product_ref }, { storeId }) {
@@ -45,7 +46,11 @@ export async function getProductDetails({ item_id, product_ref }, { storeId }) {
   );
   const p = data.product_result || {};
   const spec = Object.fromEntries((p.specification_highlights || []).map((s) => [String(s.key || "").toLowerCase(), s.value]));
+  // With a store, the item must be buyable there: pickup, delivery or in stock.
+  const local = [p.pickup_option?.available, p.delivery_option?.available].filter((v) => typeof v === "boolean");
+  const available = p.in_stock !== false && (!storeId || !local.length || local.some(Boolean));
   return {
+    available,
     upc: p.upc ? String(p.upc) : null,
     brand: p.brand || spec.brand || p.manufacturer || null,
     ingredients_text: typeof p.ingredients === "string" && p.ingredients.trim() ? p.ingredients.trim() : null,

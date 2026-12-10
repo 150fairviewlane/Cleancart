@@ -50,6 +50,7 @@ async function findByUpc(upc, retailer) {
 async function gatherLabel(retailer, item, storeId) {
   const details = (await getProductDetails(retailer, item, storeId)) || {};
   const label = {
+    available: details.available !== false,
     upc: details.upc || null,
     brand: details.brand || null,
     ingredients_text: details.ingredients_text || null,
@@ -97,7 +98,7 @@ export async function vetCandidates(retailer, candidates, { storeId } = {}) {
 
       const label = await gatherLabel(retailer, item, storeId);
       // A failed lookup must not wipe out a good label we already have; retry later.
-      if (!label.ingredients_text && prev?.vetting_status === "verified") return result.set(item.item_id, prev);
+      if (!label.ingredients_text && prev?.vetting_status === "verified") return result.set(item.item_id, { ...prev, _available: label.available });
       const hash = hashIngredients(label.ingredients_text);
       const additives = detectAdditives(label.ingredients_text);
       const allergens = label.allergens_from_shared || detectAllergens(label.ingredients_text, label.allergen_tags);
@@ -121,6 +122,7 @@ export async function vetCandidates(retailer, candidates, { storeId } = {}) {
         health_score: prev?.ingredients_hash === hash ? prev.health_score : null,
         win_reason: prev?.ingredients_hash === hash ? prev.win_reason : null,
         reformulated_note, reformulated_at, recheck_hint: null, last_vetted_at: new Date(),
+        _available: label.available, // live stock at the chosen store; not cached
       };
       if (row.health_score == null) toScore.push(row);
       fresh.push(row);

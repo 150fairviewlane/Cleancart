@@ -1,42 +1,53 @@
 import { useState } from "react";
+import { BottomBar, GhostButton, Icon } from "./ui.jsx";
 
-export default function CartBar({ cart, cartItems, retailerName }) {
+export default function CartBar({ cart, cartItems, missing = [], retailerName, busy }) {
   const [copied, setCopied] = useState(false);
-  if (!cartItems.length) return null;
-
   const total = cartItems.reduce((sum, c) => sum + (c.card.price || 0) * c.qty, 0);
   const checklist = cartItems
     .map((c) => `[ ] ${c.qty} x ${c.card.title}${c.card.price != null ? ` ($${c.card.price.toFixed(2)})` : ""}\n    ${c.card.url}`)
     .join("\n");
+  // Items with nothing in the cart still belong on the shopping list.
+  const stillNeed = missing.map((it) => `[ ] ${it.quantity_text || it.pack_count} ${it.name} (not in ${retailerName} cart)`).join("\n");
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(`CleanCart list (${retailerName})\n\n${checklist}`);
+      const text = [`CleanCart list (${retailerName})`, checklist, stillNeed && `Still need, buy elsewhere:\n${stillNeed}`].filter(Boolean).join("\n\n");
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch { /* clipboard blocked */ }
   }
 
   const preview = cart?.mode === "mock";
+  const urls = cart?.cartUrls || [];
   return (
-    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-stone-200 bg-white/95 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div className="text-sm">
-          <p className="font-semibold">{cartItems.length} items · about ${total.toFixed(2)}</p>
-          <p className="text-xs text-stone-500">Prices can differ in store.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={copy} className="rounded-xl border border-stone-300 px-4 py-2 text-sm font-medium">
-            {copied ? "Copied" : "Copy checklist"}
-          </button>
-          {(cart?.cartUrls || []).map((url, i) => (
-            <a key={url} href={url} target="_blank" rel="noreferrer"
-              className="rounded-xl bg-sky-700 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-sky-800">
-              Send all to {retailerName} cart{cart.cartUrls.length > 1 ? ` (part ${i + 1})` : ""}{preview ? " (Preview link)" : ""}
-            </a>
-          ))}
-        </div>
+    <BottomBar>
+      <div className="min-w-0 basis-full pl-1 sm:basis-auto sm:flex-1">
+        <p className="text-lg font-bold">
+          {cartItems.length} {cartItems.length === 1 ? "item" : "items"} · about ${total.toFixed(2)}
+        </p>
+        {missing.length > 0 ? (
+          <p className="truncate text-sm text-[#F5C98A]">{missing.length} {missing.length === 1 ? "item needs" : "items need"} a choice: {missing.map((m) => m.name).join(", ")}</p>
+        ) : (
+          <p className="text-sm text-[#B9CDBF]">{busy ? "Still checking labels…" : "Prices can differ in store."}</p>
+        )}
       </div>
-    </div>
+      <GhostButton onClick={copy} disabled={!cartItems.length && !missing.length} className="disabled:opacity-40">
+        <Icon name={copied ? "check" : "copy"} /><span className="sr-only sm:not-sr-only">{copied ? "Copied" : "Copy list"}</span>
+      </GhostButton>
+      {urls.length === 0 ? (
+        <span className="inline-flex min-h-13 flex-1 items-center justify-center whitespace-nowrap rounded-2xl bg-sun/40 px-5 text-[17px] font-bold text-white/80 sm:flex-none">
+          {busy ? "Filling your cart…" : `Send all to ${retailerName}`}
+        </span>
+      ) : urls.map((url, i) => (
+        <a key={url} href={url} target="_blank" rel="noreferrer"
+          className="inline-flex min-h-13 flex-1 items-center justify-center gap-2.5 whitespace-nowrap rounded-2xl bg-sun px-5 text-[17px] font-bold text-ink transition hover:bg-sun-dark sm:flex-none">
+          {urls.length > 1 ? `Send part ${i + 1} to ${retailerName}` : `Send all to ${retailerName}`}
+          {preview && <span className="hidden font-medium sm:inline">(preview)</span>}
+          <Icon name="arrow" strokeWidth={2.4} />
+        </a>
+      ))}
+    </BottomBar>
   );
 }

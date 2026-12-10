@@ -35,13 +35,19 @@ export function validateBuildRequest(b = {}) {
   const meals = sanitizeMealPicks(b.meals);
   if (!rawInput && !meals.length) return { error: "Please pick a meal or enter some grocery items." };
   if (rawInput.length > 4000) return { error: "That list is too long. Please keep it under 4,000 characters." };
+  const prefs = validatePrefs(b);
+  return prefs.error ? prefs : { value: { rawInput, meals, ...prefs.value } };
+}
+
+/** Store, budget and filter settings shared by every request. */
+export function validatePrefs(b = {}) {
   let retailer;
   try { retailer = getRetailer(b.retailer || DEFAULT_RETAILER).id; } catch (e) { return { error: e.message }; }
   const storeId = /^\d{1,8}$/.test(String(b.storeId || "")) ? String(b.storeId) : undefined;
   const budget = Math.max(0, Math.min(100, Number.isFinite(Number(b.budget)) ? Number(b.budget) : 70));
   return {
     value: {
-      rawInput, meals, retailer, storeId, budget,
+      retailer, storeId, budget,
       bans: sanitizeBans(b.bans),
       avoidAllergens: pickKeys(b.allergens, ALLERGENS),
       diets: pickKeys(b.diets, DIETS),
@@ -76,11 +82,10 @@ function toCard(candidate, vetted, health, prefs) {
     nutrition: vetted?.nutrition ?? null,
     allergens: vetted?.allergens ?? [],
     demo: Boolean(candidate.demo),
-    _rejections: [
-      ...banReasons(vetted?.detected_additives, prefs.bans).map((a) => `Contains ${a}`),
-      ...(vetted ? dietConflicts(vetted, prefs) : []),
-      ...health.excluded,
-    ],
+    // Ban-list hits can be relaxed when nothing clean is in stock; allergen,
+    // diet and health exclusions never are.
+    _soft: banReasons(vetted?.detected_additives, prefs.bans).map((a) => `Contains ${a}`),
+    _hard: [...(vetted ? dietConflicts(vetted, prefs) : []), ...health.excluded],
   };
 }
 
@@ -99,38 +104,101 @@ function rank(cards, budget) {
   return [...cards].sort((a, b) => tier(a) - tier(b) || value(b) - value(a));
 }
 
-async function processItem(item, prefs, send, isClosed) {
-  const base = { type: "item_result", key: item.key };
-  const results = await searchProducts(prefs.retailer, item.search_query, prefs.storeId);
-  if (!results.length) return send({ ...base, status: "no_results", pick: null, backups: [], rejected: [] });
+const MAX_VETTING_ROUNDS = 2;
+const KINDS = new Set(["whole_food", "packaged"]);
+
+/** Validates a "Find another" request for one item. */
+export function validateFindRequest(b = {}) {
+  const prefs = validatePrefs(b);
+  if (prefs.error) return prefs;
+  const it = b.item || {};
+  const clean = (v, max) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+  const item = {
+    key: clean(it.key, 20) || "i0",
+    name: clean(it.name, 120),
+    search_query: clean(it.search_query, 120),
+    kind: KINDS.has(it.kind) ? it.kind : "packaged",
+  };
+  const query = clean(b.query, 120);
+  if (!item.name && !item.search_query && !query) return { error: "Which item should we look for?" };
+  const excludeIds = Array.isArray(b.excludeIds) ? b.excludeIds.map(String).filter((x) => /^[\w-]{1,40}$/.test(x)).slice(0, 60) : [];
+  return { value: { prefs: prefs.value, item, query, excludeIds } };
+}
+
+/**
+ * Finds the best in-stock options for one grocery item.
+ * @param {object} opts
+ * @param {string} [opts.query]       Search phrase override ("Find another")
+ * @param {string[]} [opts.excludeIds] Items already shown, skipped when finding another
+ */
+export async function evaluateItem(item, prefs, { query, excludeIds = [], isClosed = () => false } = {}) {
+  const searchQuery = (query || item.search_query || item.name).trim();
+  const base = { type: "item_result", key: item.key, search_query: searchQuery };
+  const exclude = new Set(excludeIds.map(String));
+
+  let results = await searchProducts(prefs.retailer, searchQuery, prefs.storeId);
+  // "Find another" past everything on the first page: read the second page.
+  if (exclude.size && results.filter((r) => !exclude.has(r.item_id)).length < config.candidatesToVet) {
+    const more = await searchProducts(prefs.retailer, searchQuery, prefs.storeId, 2).catch(() => []);
+    const seen = new Set(results.map((r) => r.item_id));
+    results = [...results, ...more.filter((r) => !seen.has(r.item_id))];
+  }
+  results = results.filter((r) => !exclude.has(r.item_id));
+
+  const outOfStock = results.filter((r) => !r.in_stock).map((r) => ({ title: r.title, url: r.url }));
+  const inStock = results.filter((r) => r.in_stock);
+  const empty = { pick: null, backups: [], alternatives: [], rejected: [], out_of_stock: outOfStock.slice(0, 4) };
+  if (!results.length) return { ...base, ...empty, status: "no_results" };
+  if (!inStock.length) return { ...base, ...empty, status: "out_of_stock" };
 
   const accepted = [];
+  const relaxed = []; // in stock, only blocked by the ban list
   const rejected = [];
-  // Vet the top candidates first; look further only if none of them pass.
-  for (let start = 0; start < results.length && accepted.length === 0; start += config.candidatesToVet) {
-    if (isClosed()) return;
-    const batch = results.slice(start, start + config.candidatesToVet);
+  let vettedCount = 0;
+  for (let round = 0; round < MAX_VETTING_ROUNDS && accepted.length === 0; round++) {
+    if (isClosed()) return null;
+    const batch = inStock.slice(vettedCount, vettedCount + config.candidatesToVet);
+    if (!batch.length) break;
+    vettedCount += batch.length;
     const vetted = item.kind === "packaged" ? await vetCandidates(prefs.retailer, batch, { storeId: prefs.storeId }) : new Map();
     for (const c of batch) {
       const v = vetted.get(c.item_id);
+      if (v?._available === false) { outOfStock.push({ title: c.title, url: c.url }); continue; }
       const health = evaluateHealth({ ...(v || {}), title: c.title }, prefs.conditions);
-      const card = toCard(c, v, health, prefs);
-      const { _rejections, ...clean } = card;
-      if (_rejections.length) rejected.push({ title: c.title, url: c.url, reasons: _rejections });
-      else accepted.push(clean);
+      const { _soft, _hard, ...card } = toCard(c, v, health, prefs);
+      if (_hard.length) rejected.push({ title: c.title, url: c.url, reasons: [..._hard, ..._soft] });
+      else if (_soft.length) { relaxed.push({ ...card, compromise: _soft.join("; ") }); rejected.push({ title: c.title, url: c.url, reasons: _soft }); }
+      else if (card.vetting_status === "unverified") relaxed.push({ ...card, compromise: "Ingredients could not be checked" });
+      else accepted.push(card);
     }
     if (item.kind !== "packaged") break;
-    if (start + config.candidatesToVet >= config.candidatesToVet * 2) break; // at most 2 rounds per item
   }
 
   const ranked = rank(accepted, prefs.budget);
-  send({
+  const stockNote = outOfStock.length ? { out_of_stock: outOfStock.slice(0, 4) } : { out_of_stock: [] };
+  if (ranked.length) {
+    return { ...base, status: "ok", pick: ranked[0], backups: ranked.slice(1, 3), alternatives: [], rejected: rejected.slice(0, 4), ...stockNote, has_more: inStock.length > vettedCount };
+  }
+  // Nothing passed. Offer less-strict in-stock options, each labeled with why.
+  return {
     ...base,
-    status: ranked.length ? "ok" : "no_clean_match",
-    pick: ranked[0] || null,
-    backups: ranked.slice(1, 3),
+    status: outOfStock.length ? "out_of_stock" : "no_clean_match",
+    pick: null,
+    backups: [],
+    // Products that only fail the ban list come before unverified labels.
+    alternatives: [
+      ...rank(relaxed.filter((c) => c.vetting_status !== "unverified"), prefs.budget),
+      ...rank(relaxed.filter((c) => c.vetting_status === "unverified"), prefs.budget),
+    ].slice(0, 3),
     rejected: rejected.slice(0, 4),
-  });
+    ...stockNote,
+    has_more: inStock.length > vettedCount,
+  };
+}
+
+async function processItem(item, prefs, send, isClosed) {
+  const result = await evaluateItem(item, prefs, { isClosed });
+  if (result) send(result);
 }
 
 async function expandPickedMeals(picks) {
@@ -169,7 +237,7 @@ export async function runPipeline(prefs, send, isClosed = () => false) {
           await processItem(item, prefs, send, isClosed);
         } catch (err) {
           console.error(`[pipeline] ${item.name}:`, err.message);
-          send({ type: "item_result", key: item.key, status: "error", error: "Could not check this item.", pick: null, backups: [], rejected: [] });
+          send({ type: "item_result", key: item.key, status: "error", error: "Could not check this item.", pick: null, backups: [], alternatives: [], rejected: [], out_of_stock: [] });
         }
       })
     )

@@ -39,6 +39,7 @@ Results stream to the browser item by item (`POST /api/build-list` returns newli
 
 - **Verified**: ingredients found and checked.
 - **Unverified**: no ingredient list found anywhere. Never treated as clean, always ranked last, and labeled "Check the package".
+- **Out of stock**: products the store marks out of stock, or that can't be picked up or delivered from the chosen store, are never picked. When nothing clean is in stock, the item shows in-stock options that only break the ban list, each labeled with why. Allergen, diet and health-profile exclusions are never relaxed.
 - **Whole food**: raw produce, meat or eggs. No label to check; health profile rules still apply to the name.
 
 ### Health profile
@@ -62,6 +63,7 @@ The database keys products on `(retailer, retailer_item_id)` and shares vetting 
 | GET | `/api/options` | Ban categories, conditions, allergens, diets, retailers |
 | GET | `/api/stores?retailer=walmart&zip=30301` | Nearby stores |
 | POST | `/api/build-list` | Streams the list (rate limit: 20 per hour per IP) |
+| POST | `/api/find-item` | "Find another" for one item: skips products already shown, or searches new words (60 per hour per IP) |
 | POST | `/api/cart-link` | Rebuilds the cart link after swaps or quantity changes |
 | POST | `/api/products/:retailer/:itemId/refresh` | "Label changed?" button (10 per hour per IP) |
 
@@ -93,8 +95,9 @@ for anything not in the picker, and same-named items from both are merged.
 - **Meals table**: `meals` holds title, category, servings, structured ingredients, nutrition per serving,
   allergens, diet flags, tags and the source credit. Photos are stored in `meal_images` (in the database,
   because Replit deployments don't keep files written at runtime) and served from `/api/meals/:slug/image`.
-- **House staples**: `data/houseMeals.js` has 32 American staples (chicken parm, beef stew, meatloaf, tacos…).
-  They're re-seeded on every start.
+- **House staples**: `data/houseMeals.js` has 74 American staples (chicken parm, beef stew, meatloaf, tacos, chowder, enchiladas…).
+  They're re-seeded on every start. Other meals show a "Photo coming soon" tile until a photo is added to
+  `data/meal-photos/<slug>.webp` (or .jpg/.png).
 - **House staple photos** come from Pexels and are committed in `data/meal-photos/<slug>.jpg`, with the
   photographer credit and Pexels link in `data/houseMealPhotos.json`; each card shows the credit. The
   "Fetch Pexels meal photos" GitHub Action downloads them (needs a `PEXELS_API_KEY` repository secret). To swap
