@@ -5,12 +5,12 @@ import { createHash } from "node:crypto";
 const idFor = (s) => String(parseInt(createHash("md5").update(s).digest("hex").slice(0, 8), 16) % 900000000 + 100000000);
 
 const VARIANTS = [
-  { brand: "Demo Valley Organic", price: 4.48, ingredients: (q) => `Organic ${q}, sea salt.`, upc: true },
-  { brand: "Demo Great Value", price: 2.12, ingredients: (q) => `${q}, high fructose corn syrup, salt, natural flavors, soybean oil.`, upc: true },
-  { brand: "Demo Bright Snacks", price: 3.27, ingredients: (q) => `${q}, sugar, FD&C Red No. 40, Yellow 5 Lake, citric acid.`, upc: true },
-  { brand: "Demo Simple Kitchen", price: 3.84, ingredients: (q) => `${q}, water, cane sugar, sunflower oil, salt, rosemary extract.`, upc: true },
-  { brand: "Demo Lite Choice", price: 2.98, ingredients: (q) => `${q}, water, sucralose, acesulfame potassium, natural flavor.`, upc: true },
-  { brand: "Demo Mystery Brand", price: 1.97, ingredients: () => null, upc: false },
+  { brand: "Demo Valley Organic", size: "64 oz", price: 7.98, ingredients: (q) => `Organic ${q}, sea salt.`, upc: true },
+  { brand: "Demo Great Value", size: "20 oz", price: 2.12, ingredients: (q) => `${q}, high fructose corn syrup, salt, natural flavors, soybean oil.`, upc: true },
+  { brand: "Demo Bright Snacks", size: "15 oz", price: 3.27, ingredients: (q) => `${q}, sugar, FD&C Red No. 40, Yellow 5 Lake, citric acid.`, upc: true },
+  { brand: "Demo Simple Kitchen", size: "10 oz", price: 1.84, ingredients: (q) => `${q}, water, cane sugar, sunflower oil, salt, rosemary extract.`, upc: true },
+  { brand: "Demo Lite Choice", size: "12 oz", price: 2.98, ingredients: (q) => `${q}, water, sucralose, acesulfame potassium, natural flavor.`, upc: true },
+  { brand: "Demo Mystery Brand", size: "32 oz", price: 1.97, ingredients: () => null, upc: false },
 ];
 
 const catalog = new Map();
@@ -32,7 +32,7 @@ export function demoSearch(searchQuery) {
     const product = {
       item_id,
       product_ref: null,
-      title: `${v.brand} ${searchQuery}`,
+      title: `${v.brand} ${searchQuery}, ${v.size}`,
       price: v.price,
       price_per_unit: null,
       thumbnail: demoImage(v.brand.split(" ")[1]),

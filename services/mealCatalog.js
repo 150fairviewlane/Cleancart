@@ -1,6 +1,7 @@
 // Pure logic for the meal catalog: categories, tags, profile fit, and
 // expanding picked meals into grocery items (no Claude call).
 import { detectAllergens, ALLERGENS, DIETS } from "./dietFilters.js";
+import { needFromAmounts, needFromText } from "./quantities.js";
 import { evaluateHealth } from "./healthProfiles.js";
 import { ingredientKey, packCount, scaledAmount, formatAmount, parseIngredient, PACKAGE_UNITS } from "./ingredientParser.js";
 
@@ -174,7 +175,13 @@ export function expandMeals(picks) {
       }
     }
   }
-  for (const item of byKey.values()) item.quantity_text = item._amounts.map((a) => formatAmount(a.amount, a.ing)).join(" + ");
+  for (const item of byKey.values()) {
+    item.quantity_text = item._amounts.map((a) => formatAmount(a.amount, a.ing)).join(" + ");
+    // Measured amounts (cups, tablespoons, pounds) let us pick a package that's big enough, not bigger.
+    const need = needFromAmounts(item._amounts.map((a) => ({ amount: a.amount, unit: a.ing.unit })));
+    item.need_ml = need?.ml ?? null;
+    item.need_volume = need ? need.volume : null;
+  }
   const items = [...byKey.values()].map(({ _packageUnit, _amounts, ...item }) => item);
   return { items, pantry_staples_assumed: [...pantry] };
 }
@@ -189,6 +196,8 @@ export function mergeItemLists(catalogItems, textItems) {
     const target = out[n];
     target.pack_count = Math.min(24, target.pack_count + (t.pack_count || 1));
     target.quantity_text = `${target.quantity_text} + ${t.quantity_text}`;
+    const extra = needFromText(t.quantity_text)?.ml;
+    target.need_ml = target.need_ml != null && extra != null ? target.need_ml + extra : null;
     for (const m of t.from_meals || []) if (!target.from_meals.includes(m)) target.from_meals.push(m);
   }
   return out;

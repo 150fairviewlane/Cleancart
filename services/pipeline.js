@@ -9,6 +9,7 @@ import { banReasons, sanitizeBans } from "./banList.js";
 import { dietConflicts, ALLERGENS, DIETS } from "./dietFilters.js";
 import { evaluateHealth, sanitizeConditions } from "./healthProfiles.js";
 import { getRetailer, DEFAULT_RETAILER } from "../retailers/index.js";
+import { parsePackageSize, needFromText, packsToCover, isLiquid } from "./quantities.js";
 import { getMealsBySlugs } from "./mealStore.js";
 import { expandMeals, mergeItemLists } from "./mealCatalog.js";
 
@@ -105,6 +106,36 @@ function rank(cards, budget) {
 }
 
 const MAX_VETTING_ROUNDS = 2;
+
+/**
+ * Buy what the recipe needs. Labels each card with its package size and how
+ * many packages cover the need. Among clean options within 1 point of the
+ * healthiest, the cheapest way to cover the need wins; the budget-slider
+ * order (the incoming order) breaks ties.
+ */
+export function sizeToNeed(cards, item, { reorder = true } = {}) {
+  const need = item.need_ml ? { ml: item.need_ml, volume: item.need_volume !== false } : needFromText(item.quantity_text);
+  const labeled = cards.map((c) => {
+    const size = parsePackageSize(c.title);
+    const packs = need && size?.ml ? packsToCover(need, size, { liquid: isLiquid(item.name) }) : null;
+    return {
+      ...c,
+      package_size: size?.text ?? null,
+      need_text: need ? item.quantity_text : null,
+      suggested_qty: packs,
+      cost_for_need: packs && typeof c.price === "number" ? Math.round(c.price * packs * 100) / 100 : null,
+    };
+  });
+  if (!need || !reorder) return labeled;
+  const scores = labeled.map((c) => c.personal_score).filter((s) => s != null);
+  const best = scores.length ? Math.max(...scores) : null;
+  const healthyEnough = (c) => best == null || c.personal_score == null || c.personal_score >= best - 1;
+  const order = new Map(labeled.map((c, i) => [c.item_id, i]));
+  const sized = labeled.filter((c) => c.cost_for_need != null && healthyEnough(c))
+    .sort((a, b) => a.cost_for_need - b.cost_for_need || order.get(a.item_id) - order.get(b.item_id));
+  if (!sized.length) return labeled;
+  return [sized[0], ...labeled.filter((c) => c.item_id !== sized[0].item_id)];
+}
 const KINDS = new Set(["whole_food", "packaged"]);
 
 /** Validates a "Find another" request for one item. */
@@ -118,6 +149,9 @@ export function validateFindRequest(b = {}) {
     name: clean(it.name, 120),
     search_query: clean(it.search_query, 120),
     kind: KINDS.has(it.kind) ? it.kind : "packaged",
+    quantity_text: clean(it.quantity_text, 120),
+    need_ml: Number.isFinite(Number(it.need_ml)) && Number(it.need_ml) > 0 ? Number(it.need_ml) : null,
+    need_volume: it.need_volume !== false,
   };
   const query = clean(b.query, 120);
   if (!item.name && !item.search_query && !query) return { error: "Which item should we look for?" };
@@ -174,7 +208,7 @@ export async function evaluateItem(item, prefs, { query, excludeIds = [], isClos
     if (item.kind !== "packaged") break;
   }
 
-  const ranked = rank(accepted, prefs.budget);
+  const ranked = sizeToNeed(rank(accepted, prefs.budget), item);
   const stockNote = outOfStock.length ? { out_of_stock: outOfStock.slice(0, 4) } : { out_of_stock: [] };
   if (ranked.length) {
     return { ...base, status: "ok", pick: ranked[0], backups: ranked.slice(1, 3), alternatives: [], rejected: rejected.slice(0, 4), ...stockNote, has_more: inStock.length > vettedCount };
@@ -186,10 +220,10 @@ export async function evaluateItem(item, prefs, { query, excludeIds = [], isClos
     pick: null,
     backups: [],
     // Products that only fail the ban list come before unverified labels.
-    alternatives: [
+    alternatives: sizeToNeed([
       ...rank(relaxed.filter((c) => c.vetting_status !== "unverified"), prefs.budget),
       ...rank(relaxed.filter((c) => c.vetting_status === "unverified"), prefs.budget),
-    ].slice(0, 3),
+    ], item, { reorder: false }).slice(0, 3),
     rejected: rejected.slice(0, 4),
     ...stockNote,
     has_more: inStock.length > vettedCount,

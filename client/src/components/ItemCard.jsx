@@ -75,6 +75,11 @@ function Pick({ card, qty, onQty }) {
             <span className="text-lg font-bold text-ink">{card.price != null ? `$${card.price.toFixed(2)}` : "Price unavailable"}</span>
             {card.price_per_unit && <span> · {card.price_per_unit}</span>}
           </p>
+          {card.need_text && card.package_size && (
+            <p className="text-sm font-medium text-leaf">
+              Need {card.need_text} · this is {card.package_size}{card.suggested_qty > 1 ? `, so buy ${card.suggested_qty}` : ""}
+            </p>
+          )}
         </div>
       </div>
       {card.win_reason && <p className="text-[15px] leading-relaxed text-ink/80"><span className="font-semibold text-ink">Why it won:</span> {card.win_reason}</p>}
@@ -203,7 +208,7 @@ export default function ItemCard({ item, result, selection, skipped, finding, on
       {noPick && result.status === "ok" && <p className="text-[15px] text-muted">Not in your cart. Pick one of the options below.</p>}
       {result.find_error && <p className="text-sm text-red-700">{result.find_error}</p>}
 
-      {current && <Pick card={current} qty={selection.qty ?? item.pack_count} onQty={onQty} />}
+      {current && <Pick card={current} qty={selection.qty ?? current.suggested_qty ?? item.pack_count} onQty={onQty} />}
       {current?.compromise && <p className="text-[15px] text-clay">You chose a less strict option: {current.compromise}.</p>}
       {current && oos.length > 0 && result.status === "ok" && (
         <p className="text-[13px] text-muted">{oos.length} other {oos.length === 1 ? "match is" : "matches are"} out of stock at your store.</p>
