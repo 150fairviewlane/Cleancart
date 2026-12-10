@@ -170,13 +170,13 @@ export function parseRecipePage(html, pageUrl) {
 }
 
 /** Recipe page links on a listing page or sitemap. */
-export function extractRecipeLinks(htmlOrXml, base) {
+export function extractRecipeLinks(htmlOrXml, base, sameSiteHosts = new Set()) {
   const out = new Set();
   const re = /(?:href=["']|<loc>)\s*([^"'<\s]*\/recipes\/[a-z0-9][a-z0-9-]*)\/?(?:["'<?#])/gi;
   let m;
   while ((m = re.exec(htmlOrXml))) {
     const url = absolute(m[1].replace(/&amp;/g, "&"), base);
-    if (url && new URL(url).host === new URL(base).host) out.add(url.replace(/\/$/, ""));
+    if (url && (new URL(url).host === new URL(base).host || sameSiteHosts.has(new URL(url).host))) out.add(url.replace(/\/$/, ""));
   }
   return [...out];
 }

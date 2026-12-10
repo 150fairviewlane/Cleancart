@@ -24,7 +24,14 @@ const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const opt = (name, dflt) => { const i = args.indexOf(`--${name}`); return i >= 0 && args[i + 1] ? args[i + 1] : dflt; };
 
-const BASE = opt("base", process.env.MYPLATE_BASE || "https://www.myplate.gov").replace(/\/$/, "");
+// MyPlate is served from several addresses. Some hosts (e.g. Replit) can't resolve www.myplate.gov,
+// so try each in order and use the first whose robots.txt can be read. --base pins one address.
+const CANONICAL = "https://www.myplate.gov";
+const MIRRORS = ["https://www.myplate.gov", "https://myplate.gov", "https://myplate-prod.azureedge.us", "https://myplate-prd.kwaps.platform.usda.gov"];
+const PINNED = opt("base", process.env.MYPLATE_BASE || "");
+const CANDIDATES = PINNED ? [PINNED.replace(/\/$/, "")] : MIRRORS;
+const MYPLATE_HOSTS = new Set(MIRRORS.map((u) => new URL(u).host));
+let BASE = CANDIDATES[0];
 const DRY = flag("dry-run");
 const REFRESH = flag("refresh");
 const IMAGES = !flag("no-images");
@@ -52,7 +59,7 @@ let lastRequest = 0;
 
 async function politeFetch(url, { binary = false } = {}) {
   const u = new URL(url);
-  if (u.host === new URL(BASE).host && !robots.isAllowed(u.pathname + u.search)) {
+  if ((u.host === new URL(BASE).host || MYPLATE_HOSTS.has(u.host)) && !robots.isAllowed(u.pathname + u.search)) {
     throw Object.assign(new Error(`robots.txt disallows ${u.pathname}`), { robots: true });
   }
   const wait = lastRequest + delayMs + Math.random() * 1500 - Date.now();
@@ -73,27 +80,48 @@ async function politeFetch(url, { binary = false } = {}) {
   }
 }
 
-async function loadRobots() {
-  const res = await fetch(`${BASE}/robots.txt`, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(30000) }).catch((e) => ({ error: e }));
-  if (res.error) {
-    throw new Error(`Could not read ${BASE}/robots.txt. Stopping to be safe.\n  Reason: ${describeError(res.error)}\n` +
-      `  To try another MyPlate address, add for example: --base https://myplate-prod.azureedge.us`);
-  }
+async function loadRobotsFrom(base) {
+  const res = await fetch(`${base}/robots.txt`, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(30000) }).catch((e) => ({ error: e }));
+  if (res.error) throw new Error(describeError(res.error));
   if (res.status === 404) return parseRobots("");
-  if (!res.ok) throw new Error(`robots.txt returned HTTP ${res.status}. Stopping to be safe.`);
+  if (!res.ok) throw new Error(`robots.txt returned HTTP ${res.status}`);
   return parseRobots(await res.text(), "CleanCartRecipeImporter");
 }
+
+/** Picks the first MyPlate address whose robots.txt can be read. */
+async function loadRobots() {
+  const failures = [];
+  for (const base of CANDIDATES) {
+    try {
+      const r = await loadRobotsFrom(base);
+      BASE = base;
+      if (failures.length) console.log(`Using ${base} (could not reach: ${failures.map((f) => f.base).join(", ")})`);
+      return r;
+    } catch (e) {
+      failures.push({ base, reason: e.message });
+      console.warn(`  ${base}/robots.txt: ${e.message}`);
+    }
+  }
+  throw new Error("Could not read robots.txt from any MyPlate address. Stopping to be safe.");
+}
+
+/** Recipe page URL on the address we're crawling (sitemaps on a mirror may list www.myplate.gov links). */
+const onBase = (u) => { const x = new URL(u); return MYPLATE_HOSTS.has(x.host) || x.host === new URL(BASE).host ? BASE + x.pathname : null; };
+/** Any MyPlate URL (pages, sitemaps, photos) moved onto the address we're crawling. */
+const toBase = (u) => { const x = new URL(u); return MYPLATE_HOSTS.has(x.host) ? BASE + x.pathname + x.search : u; };
+const canonicalUrl = (u) => CANONICAL + new URL(u).pathname;
 
 /** Recipe URLs from the sitemap, falling back to the paged recipe listing. */
 async function discoverRecipeUrls() {
   const found = new Set();
   try {
     const index = await politeFetch(`${BASE}/sitemap.xml`);
-    const subMaps = [...index.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]).filter((u) => /sitemap/i.test(u) && u !== `${BASE}/sitemap.xml`);
-    for (const u of extractRecipeLinks(index, BASE)) found.add(u);
+    const subMaps = [...index.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, "&")).filter((u) => /sitemap/i.test(u) && !/\/sitemap\.xml$/.test(u));
+    for (const u of extractRecipeLinks(index, BASE, MYPLATE_HOSTS)) found.add(onBase(u));
     for (const sm of subMaps) {
       if (found.size >= LIMIT) break;
-      try { for (const u of extractRecipeLinks(await politeFetch(sm), BASE)) found.add(u); } catch (e) { console.warn(`  sitemap ${sm}: ${e.message}`); }
+      const smUrl = toBase(sm);
+      try { for (const u of extractRecipeLinks(await politeFetch(smUrl), BASE, MYPLATE_HOSTS)) found.add(onBase(u)); } catch (e) { console.warn(`  sitemap ${sm}: ${e.message}`); }
     }
   } catch (e) {
     console.warn(`  sitemap.xml unavailable (${e.message})`);
@@ -105,7 +133,7 @@ async function discoverRecipeUrls() {
     let html;
     try { html = await politeFetch(`${BASE}/myplate-kitchen/recipes?page=${page}`); } catch (e) { console.warn(`  listing page ${page}: ${e.message}`); break; }
     const before = found.size;
-    for (const u of extractRecipeLinks(html, BASE)) found.add(u);
+    for (const u of extractRecipeLinks(html, BASE, MYPLATE_HOSTS)) found.add(onBase(u));
     console.log(`  listing page ${page}: ${found.size - before} new`);
     if (found.size === before) break;
   }
@@ -115,8 +143,9 @@ async function discoverRecipeUrls() {
 const slugFromUrl = (u) => "myplate-" + new URL(u).pathname.split("/").filter(Boolean).pop().toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 120);
 
 async function main() {
-  console.log(`MyPlate Kitchen import from ${BASE}${DRY ? " (dry run)" : ""}`);
+  console.log(`MyPlate Kitchen import${DRY ? " (dry run)" : ""}`);
   robots = await loadRobots();
+  console.log(`Reading from ${BASE}`);
   delayMs = Math.max(MIN_DELAY_SEC, robots.crawlDelaySec || 0) * 1000;
   console.log(`robots.txt read. Waiting ${(delayMs / 1000).toFixed(0)}s+ between requests.`);
   if (!robots.isAllowed("/recipes/x")) throw new Error("robots.txt disallows /recipes/. Not importing.");
@@ -131,7 +160,7 @@ async function main() {
 
   let urls;
   if (opt("urls")) {
-    urls = (await readFile(opt("urls"), "utf8")).split(/\s+/).filter((u) => /^https?:\/\//.test(u));
+    urls = (await readFile(opt("urls"), "utf8")).split(/\s+/).filter((u) => /^https?:\/\//.test(u)).map((u) => onBase(u) || u);
   } else {
     urls = await discoverRecipeUrls();
   }
@@ -165,13 +194,13 @@ async function main() {
       const record = store.buildMealRecord({
         slug, origin: "myplate", title: page.title, description: page.description, servings: page.servings || 4,
         serving_size_g: page.serving_size_g, ingredients: page.ingredients, directions: page.directions,
-        nutrition: page.nutrition, source_name: page.source_name, source_url: url, credit: store.MYPLATE_CREDIT,
+        nutrition: page.nutrition, source_name: page.source_name, source_url: canonicalUrl(url), credit: store.MYPLATE_CREDIT,
       });
 
       let image = null;
       if (IMAGES && page.image_url) {
         try {
-          image = await politeFetch(page.image_url, { binary: true });
+          image = await politeFetch(toBase(page.image_url), { binary: true });
           if (!/^image\/(jpeg|png|webp|gif)$/.test(image.contentType)) throw new Error(`not an image (${image.contentType})`);
           if (image.bytes.length > MAX_IMAGE_BYTES) throw new Error(`image too large (${image.bytes.length} bytes)`);
         } catch (e) {
