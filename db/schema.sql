@@ -99,3 +99,6 @@ CREATE TABLE IF NOT EXISTS meal_images (
   original_url  TEXT,
   fetched_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Photo file in data/meal-photos/, set on startup from the files present.
+ALTER TABLE meals ADD COLUMN IF NOT EXISTS image_path TEXT;

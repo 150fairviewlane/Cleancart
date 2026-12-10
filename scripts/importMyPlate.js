@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// One-time import of USDA MyPlate Kitchen recipes into the meals table.
+// One-time import of USDA MyPlate Kitchen recipes into data/myplate-meals.json and data/meal-photos/.
+// The app loads that file into the meals table on startup. Normally run by the
+// "Import MyPlate recipes" GitHub Action (.github/workflows/import-myplate.yml).
 //
 //   npm run import:myplate -- --dry-run --limit 20     # parse and report, write nothing
 //   npm run import:myplate                              # full import (slow on purpose)
@@ -10,8 +12,8 @@
 // - One request at a time, at least DELAY seconds apart (default 6s, or the site's Crawl-delay if longer).
 // - Imports only recipes whose "Source:" is a federal agency (see classifySource). Everything else
 //   is skipped and listed in the report, so a person can review it.
-// - Photos are downloaded once and stored in the database. Nothing is hotlinked.
-// - Already-imported recipes are skipped unless --refresh, so the run can be stopped and resumed.
+// - Photos are downloaded once, shrunk to small WebP files and committed with the app. Nothing is hotlinked.
+// - Recipes already in the data file are skipped unless --refresh, so the run can be stopped and resumed.
 //
 // Options: --dry-run  --limit N  --refresh  --urls FILE  --delay SECONDS  --base URL  --no-images
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -142,21 +144,37 @@ async function discoverRecipeUrls() {
 
 const slugFromUrl = (u) => "myplate-" + new URL(u).pathname.split("/").filter(Boolean).pop().toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 120);
 
+const DATA_FILE = path.join(__dirname, "..", "data", "myplate-meals.json");
+const PHOTO_DIR = path.join(__dirname, "..", "data", "meal-photos");
+const PHOTO_WIDTH = 640;
+
+async function readSeed() {
+  try { return JSON.parse(await readFile(DATA_FILE, "utf8")); } catch { return { meals: [] }; }
+}
+
+/** Shrinks a photo to a small WebP so hundreds fit in the repo. Falls back to the original if sharp isn't installed. */
+async function shrinkPhoto(bytes, contentType) {
+  try {
+    const { default: sharp } = await import("sharp");
+    const out = await sharp(bytes).rotate().resize({ width: PHOTO_WIDTH, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
+    return { bytes: out, ext: "webp" };
+  } catch (e) {
+    if (e.code !== "ERR_MODULE_NOT_FOUND") throw e;
+    return { bytes, ext: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" }[contentType] || "jpg" };
+  }
+}
+
 async function main() {
-  console.log(`MyPlate Kitchen import${DRY ? " (dry run)" : ""}`);
+  console.log(`MyPlate Kitchen import${DRY ? " (dry run: nothing is saved)" : ""}`);
   robots = await loadRobots();
   console.log(`Reading from ${BASE}`);
   delayMs = Math.max(MIN_DELAY_SEC, robots.crawlDelaySec || 0) * 1000;
   console.log(`robots.txt read. Waiting ${(delayMs / 1000).toFixed(0)}s+ between requests.`);
   if (!robots.isAllowed("/recipes/x")) throw new Error("robots.txt disallows /recipes/. Not importing.");
 
-  let db = null;
-  if (!DRY) {
-    db = await import("../db/index.js");
-    await db.initDb();
-  }
-  const store = await import("../services/mealStore.js");
-  const { query } = db || {};
+  const { buildMealRecord } = await import("../services/mealCatalog.js");
+  const seed = await readSeed();
+  const bySlug = new Map((seed.meals || []).map((m) => [m.slug, m]));
 
   let urls;
   if (opt("urls")) {
@@ -166,23 +184,19 @@ async function main() {
   }
   urls = urls.slice(0, LIMIT);
   console.log(`${urls.length} recipes to check.`);
-
-  const existing = new Set();
-  if (!DRY && !REFRESH) {
-    const { rows } = await query(`SELECT slug FROM meals WHERE origin = 'myplate'`);
-    rows.forEach((r) => existing.add(r.slug));
-  }
+  if (!DRY) await mkdir(PHOTO_DIR, { recursive: true });
 
   const report = { base: BASE, started_at: new Date().toISOString(), dry_run: DRY, imported: [], skipped_non_federal: [], skipped_robots: [], skipped_existing: 0, incomplete: [], errors: [] };
+  let sinceSave = 0;
   for (const [n, url] of urls.entries()) {
     const slug = slugFromUrl(url);
-    if (existing.has(slug)) { report.skipped_existing++; continue; }
+    if (bySlug.has(slug) && !REFRESH) { report.skipped_existing++; continue; }
     process.stdout.write(`[${n + 1}/${urls.length}] ${url} … `);
     try {
       const page = parseRecipePage(await politeFetch(url), url);
       const src = classifySource(page.source_name);
       if (!src.federal) {
-        console.log(`skip (${src.reason})`);
+        console.log(`skip (${src.reason}: ${page.source_name || "none"})`);
         report.skipped_non_federal.push({ url, title: page.title, source: page.source_name, reason: src.reason });
         continue;
       }
@@ -191,47 +205,68 @@ async function main() {
         report.incomplete.push({ url, title: page.title, missing: [!page.title && "title", !page.ingredients.length && "ingredients"].filter(Boolean) });
         continue;
       }
-      const record = store.buildMealRecord({
-        slug, origin: "myplate", title: page.title, description: page.description, servings: page.servings || 4,
+      const entry = {
+        slug, title: page.title, description: page.description, servings: page.servings || 4,
         serving_size_g: page.serving_size_g, ingredients: page.ingredients, directions: page.directions,
-        nutrition: page.nutrition, source_name: page.source_name, source_url: canonicalUrl(url), credit: store.MYPLATE_CREDIT,
-      });
+        nutrition: page.nutrition, source_name: page.source_name, source_url: canonicalUrl(url), photo: null,
+      };
+      // Parse now, so the report shows what the app will see.
+      const record = buildMealRecord({ ...entry, origin: "myplate" });
 
-      let image = null;
       if (IMAGES && page.image_url) {
         try {
-          image = await politeFetch(toBase(page.image_url), { binary: true });
-          if (!/^image\/(jpeg|png|webp|gif)$/.test(image.contentType)) throw new Error(`not an image (${image.contentType})`);
-          if (image.bytes.length > MAX_IMAGE_BYTES) throw new Error(`image too large (${image.bytes.length} bytes)`);
+          const img = await politeFetch(toBase(page.image_url), { binary: true });
+          if (!/^image\/(jpeg|png|webp|gif)$/.test(img.contentType)) throw new Error(`not an image (${img.contentType})`);
+          if (img.bytes.length > MAX_IMAGE_BYTES * 3) throw new Error(`image too large (${img.bytes.length} bytes)`);
+          const small = await shrinkPhoto(img.bytes, img.contentType);
+          entry.photo = `${slug}.${small.ext}`;
+          if (!DRY) await writeFile(path.join(PHOTO_DIR, entry.photo), small.bytes);
         } catch (e) {
           report.incomplete.push({ url, title: page.title, missing: ["photo"], note: e.message });
-          image = null;
         }
+      } else if (IMAGES) {
+        report.incomplete.push({ url, title: page.title, missing: ["photo"], note: "no photo found on the page" });
       }
 
-      if (!DRY) {
-        await store.upsertMeal(record);
-        if (image) await store.saveMealImage(slug, image.bytes, image.contentType, { originalUrl: page.image_url, credit: "USDA MyPlate Kitchen" });
-      }
-      report.imported.push({ slug, title: record.title, category: record.category, ingredients: record.ingredients.length,
-        nutrition: Boolean(record.nutrition), photo: Boolean(image), source: page.source_name, url });
-      console.log(`ok (${record.category}, ${record.ingredients.length} ingredients${image ? ", photo" : ""})`);
+      bySlug.set(slug, entry);
+      report.imported.push({ slug, title: record.title, category: record.category, servings: record.servings,
+        ingredients: record.ingredients.map((i) => `${i.raw}  →  ${i.name} [${i.aisle}${i.pantry ? ", pantry" : ""}]`),
+        nutrition: record.nutrition, tags: record.tags, photo: entry.photo, source: page.source_name, url });
+      console.log(`ok (${record.category}, ${record.ingredients.length} ingredients${entry.photo ? ", photo" : ""})`);
+      if (!DRY && ++sinceSave >= 10) { await saveSeed(bySlug); sinceSave = 0; }
     } catch (e) {
       if (e.robots) { console.log("skip (robots.txt)"); report.skipped_robots.push(url); continue; }
       console.log(`error: ${e.message}`);
       report.errors.push({ url, error: e.message });
     }
   }
+  if (!DRY) await saveSeed(bySlug);
 
   report.finished_at = new Date().toISOString();
   const outDir = path.join(__dirname, "..", "import-reports");
   await mkdir(outDir, { recursive: true });
   const file = path.join(outDir, `myplate-${report.started_at.replace(/[:.]/g, "-")}.json`);
   await writeFile(file, JSON.stringify(report, null, 2));
-  console.log(`\nImported ${report.imported.length}, skipped ${report.skipped_non_federal.length} non-federal, ` +
-    `${report.skipped_existing} already imported, ${report.skipped_robots.length} blocked by robots.txt, ${report.incomplete.length} incomplete, ${report.errors.length} errors.`);
+  const summary = `Imported ${report.imported.length}, skipped ${report.skipped_non_federal.length} non-federal, ` +
+    `${report.skipped_existing} already imported, ${report.skipped_robots.length} blocked by robots.txt, ` +
+    `${report.incomplete.length} incomplete, ${report.errors.length} errors.`;
+  console.log(`\n${summary}`);
   console.log(`Report: ${path.relative(process.cwd(), file)}`);
-  if (db) await db.pool.end();
+  if (!DRY) console.log(`Saved ${bySlug.size} recipes to data/myplate-meals.json and photos to data/meal-photos/.`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const lines = [`## MyPlate import${DRY ? " (dry run)" : ""}`, "", summary, "", "| Recipe | Category | Ingredients | Photo | Source |", "|---|---|---|---|---|",
+      ...report.imported.map((r) => `| [${r.title}](${r.url}) | ${r.category} | ${r.ingredients.length} | ${r.photo ? "yes" : "no"} | ${r.source} |`)];
+    await writeFile(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n", { flag: "a" });
+  }
+}
+
+async function saveSeed(bySlug) {
+  const meals = [...bySlug.values()].sort((a, b) => a.slug.localeCompare(b.slug));
+  await mkdir(path.dirname(DATA_FILE), { recursive: true });
+  await writeFile(DATA_FILE, JSON.stringify({
+    source: "USDA MyPlate Kitchen (federal-source recipes only)", credit: "Recipe: USDA MyPlate Kitchen",
+    updated_at: new Date().toISOString(), meals,
+  }, null, 1) + "\n");
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });

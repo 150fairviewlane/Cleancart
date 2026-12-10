@@ -7,7 +7,7 @@ Full-stack grocery planner. Node.js 22 + Express (ES modules) API in `server.js`
 - Dev: `npm run dev` (API on 3000, Vite on 5173 with /api proxy).
 - Tests: `npm test`.
 - Weekly job: `npm run monitor`.
-- One-time recipe import: `npm run import:myplate` (see README, "Visual meal picker").
+- Meal recipes and photos live in `data/` and load into the database on start; the MyPlate import runs as a GitHub Action, not in Replit.
 
 ## Secrets
 `DATABASE_URL` (Replit PostgreSQL), `ANTHROPIC_API_KEY`, `SERPAPI_KEY`, optional `WALMART_AFFILIATE_ID`. Without `SERPAPI_KEY` the app runs in demo mode.

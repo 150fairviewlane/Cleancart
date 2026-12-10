@@ -2,7 +2,9 @@
 // expanding picked meals into grocery items (no Claude call).
 import { detectAllergens, ALLERGENS, DIETS } from "./dietFilters.js";
 import { evaluateHealth } from "./healthProfiles.js";
-import { ingredientKey, packCount, scaledAmount, formatAmount, PACKAGE_UNITS } from "./ingredientParser.js";
+import { ingredientKey, packCount, scaledAmount, formatAmount, parseIngredient, PACKAGE_UNITS } from "./ingredientParser.js";
+
+export const MYPLATE_CREDIT = "Recipe: USDA MyPlate Kitchen";
 
 export const MEAL_CATEGORIES = [
   { key: "chicken", label: "Chicken & Turkey", emoji: "🍗" },
@@ -191,3 +193,26 @@ export function mergeItemLists(catalogItems, textItems) {
   }
   return out;
 }
+
+/** Builds a full meal record from ingredient text lines. */
+export function buildMealRecord(m) {
+  const ingredients = (m.ingredients || []).map((x) => (typeof x === "string" ? parseIngredient(x) : x)).filter((i) => i.name);
+  const profile = mealProfile(ingredients, m.nutrition);
+  return {
+    slug: m.slug,
+    origin: m.origin,
+    title: m.title,
+    category: isMealCategory(m.category) ? m.category : inferCategory(m.title, ingredients.map((i) => i.name)),
+    description: m.description || null,
+    servings: Math.max(1, Math.round(m.servings || 4)),
+    serving_size_g: m.serving_size_g || null,
+    ingredients,
+    directions: m.directions || [],
+    nutrition: m.nutrition || null,
+    ...profile,
+    source_name: m.source_name || null,
+    source_url: m.source_url || null,
+    credit: m.credit || null,
+  };
+}
+
