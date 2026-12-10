@@ -66,26 +66,51 @@ let robots;
 let delayMs;
 let lastRequest = 0;
 
+// The Internet Archive throttles hard: after a 429 it may refuse connections for a while.
+// So go slower there, back off for minutes, and stop cleanly (saving progress) if it keeps refusing.
+const ARCHIVE_MIN_DELAY_SEC = 15;
+const BACKOFF_SEC = [120, 300, 600];
+let consecutiveFailures = 0;
+const MAX_CONSECUTIVE_FAILURES = 4;
+const START = Date.now();
+const TIME_BUDGET_MS = Number(opt("minutes", "300")) * 60 * 1000; // stop before the 6-hour Actions limit
+class StopRun extends Error {}
+
 async function politeFetch(url, { binary = false } = {}) {
   const u = new URL(url);
   if ((u.host === new URL(BASE).host || MYPLATE_HOSTS.has(u.host)) && !robots.isAllowed(u.pathname + u.search)) {
     throw Object.assign(new Error(`robots.txt disallows ${u.pathname}`), { robots: true });
   }
+  if (Date.now() - START > TIME_BUDGET_MS) throw new StopRun("time budget used up");
   const wait = lastRequest + delayMs + Math.random() * 1500 - Date.now();
   if (wait > 0) await sleep(wait);
-  for (let attempt = 1; ; attempt++) {
+  for (let attempt = 0; ; attempt++) {
     lastRequest = Date.now();
-    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: binary ? "image/*" : "text/html,application/xml" }, redirect: "follow", signal: AbortSignal.timeout(60000) })
-      .catch((e) => { throw new Error(describeError(e)); });
-    if ((res.status === 429 || res.status >= 500) && attempt < 4) {
-      const retryAfter = Number(res.headers.get("retry-after")) || 30 * attempt;
-      console.warn(`  ${res.status} from ${u.pathname}, waiting ${retryAfter}s`);
-      await sleep(retryAfter * 1000);
-      continue;
+    let res;
+    let problem;
+    try {
+      res = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: binary ? "image/*" : "text/html,application/xml,application/json" },
+        redirect: "follow", signal: AbortSignal.timeout(60000) });
+      if (res.status === 429 || res.status >= 500) problem = `HTTP ${res.status}`;
+    } catch (e) {
+      problem = describeError(e);
     }
-    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-    if (binary) return { bytes: Buffer.from(await res.arrayBuffer()), contentType: (res.headers.get("content-type") || "").split(";")[0] };
-    return res.text();
+    if (!problem) {
+      consecutiveFailures = 0;
+      if (res.status === 404) throw new Error(`HTTP 404 for ${url}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+      if (binary) return { bytes: Buffer.from(await res.arrayBuffer()), contentType: (res.headers.get("content-type") || "").split(";")[0] };
+      return res.text();
+    }
+    if (attempt >= BACKOFF_SEC.length) {
+      if (++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) throw new StopRun(`the site keeps refusing requests (${problem})`);
+      throw new Error(problem);
+    }
+    const retryAfter = Math.max(Number(res?.headers.get("retry-after")) || 0, BACKOFF_SEC[attempt]);
+    console.warn(`  ${problem} from ${u.pathname.slice(0, 90)}, waiting ${retryAfter}s`);
+    await sleep(retryAfter * 1000);
+    // Go slower from here on after being throttled.
+    delayMs = Math.min(delayMs * 1.5, 60000);
   }
 }
 
@@ -213,7 +238,7 @@ async function main() {
   console.log(`MyPlate Kitchen import${DRY ? " (dry run: nothing is saved)" : ""}`);
   robots = await loadRobots();
   console.log(`Reading from ${BASE}`);
-  delayMs = Math.max(MIN_DELAY_SEC, robots.crawlDelaySec || 0) * 1000;
+  delayMs = Math.max(MIN_DELAY_SEC, ARCHIVE ? ARCHIVE_MIN_DELAY_SEC : 0, robots.crawlDelaySec || 0) * 1000;
   console.log(`robots.txt read. Waiting ${(delayMs / 1000).toFixed(0)}s+ between requests.`);
   if (!robots.isAllowed("/recipes/x")) throw new Error("robots.txt disallows /recipes/. Not importing.");
 
@@ -268,6 +293,7 @@ async function main() {
           entry.photo = `${slug}.${small.ext}`;
           if (!DRY) await writeFile(path.join(PHOTO_DIR, entry.photo), small.bytes);
         } catch (e) {
+          if (e instanceof StopRun) throw e;
           report.incomplete.push({ url, title: page.title, missing: ["photo"], note: e.message });
         }
       } else if (IMAGES) {
@@ -281,6 +307,11 @@ async function main() {
       console.log(`ok (${record.category}, ${record.ingredients.length} ingredients${entry.photo ? ", photo" : ""})`);
       if (!DRY && ++sinceSave >= 10) { await saveSeed(bySlug); sinceSave = 0; }
     } catch (e) {
+      if (e instanceof StopRun) {
+        console.log(`\nStopping early: ${e.message}. Progress is saved; run the import again to continue.`);
+        report.stopped_early = e.message;
+        break;
+      }
       if (e.robots) { console.log("skip (robots.txt)"); report.skipped_robots.push(url); continue; }
       console.log(`error: ${e.message}`);
       report.errors.push({ url, error: e.message });

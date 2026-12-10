@@ -51,7 +51,7 @@ jobs:
       - name: Import
         env:
           DRY: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[myplate-import]') || github.event_name != 'push' && inputs.dry_run }}
-          LIMIT: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[myplate-import]') && '25' || inputs.limit }}
+          LIMIT: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[myplate-import]') && '12' || inputs.limit }}
           REFRESH: ${{ inputs.refresh }}
         run: |
           args=""
