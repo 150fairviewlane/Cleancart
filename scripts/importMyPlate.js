@@ -15,7 +15,10 @@
 // - Photos are downloaded once, shrunk to small WebP files and committed with the app. Nothing is hotlinked.
 // - Recipes already in the data file are skipped unless --refresh, so the run can be stopped and resumed.
 //
-// Options: --dry-run  --limit N  --refresh  --urls FILE  --delay SECONDS  --base URL  --no-images
+// MyPlate.gov was retired on 2026-01-07, so when no live address answers it reads the
+// Internet Archive's saved copies (web.archive.org) instead, with the same rules.
+//
+// Options: --archive  --dry-run  --limit N  --refresh  --urls FILE  --delay SECONDS  --base URL  --no-images
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,6 +37,10 @@ const PINNED = opt("base", process.env.MYPLATE_BASE || "");
 const CANDIDATES = PINNED ? [PINNED.replace(/\/$/, "")] : MIRRORS;
 const MYPLATE_HOSTS = new Set(MIRRORS.map((u) => new URL(u).host));
 let BASE = CANDIDATES[0];
+// MyPlate.gov was retired on 2026-01-07. When no live address answers, read the
+// Internet Archive's copies of the federal recipe pages instead (public domain).
+const WAYBACK = "https://web.archive.org";
+let ARCHIVE = flag("archive");
 const DRY = flag("dry-run");
 const REFRESH = flag("refresh");
 const IMAGES = !flag("no-images");
@@ -90,10 +97,10 @@ async function loadRobotsFrom(base) {
   return parseRobots(await res.text(), "CleanCartRecipeImporter");
 }
 
-/** Picks the first MyPlate address whose robots.txt can be read. */
+/** Picks the first MyPlate address whose robots.txt can be read, then the Internet Archive. */
 async function loadRobots() {
   const failures = [];
-  for (const base of CANDIDATES) {
+  if (!ARCHIVE) for (const base of CANDIDATES) {
     try {
       const r = await loadRobotsFrom(base);
       BASE = base;
@@ -104,14 +111,52 @@ async function loadRobots() {
       console.warn(`  ${base}/robots.txt: ${e.message}`);
     }
   }
-  throw new Error("Could not read robots.txt from any MyPlate address. Stopping to be safe.");
+  if (PINNED && !ARCHIVE) throw new Error("Could not read robots.txt from that address. Stopping to be safe.");
+  if (!ARCHIVE) console.log("MyPlate.gov is offline (USDA retired it on 2026-01-07). Using the Internet Archive's copies.");
+  try {
+    const r = await loadRobotsFrom(WAYBACK);
+    BASE = WAYBACK;
+    ARCHIVE = true;
+    return r;
+  } catch (e) {
+    throw new Error(`Could not read robots.txt from MyPlate or the Internet Archive (${e.message}). Stopping to be safe.`);
+  }
+}
+
+// ---------- Internet Archive helpers ----------
+const WAYBACK_RE = /^https?:\/\/web\.archive\.org\/web\/(\d{14})[a-z_]*\/(.+)$/;
+/** The original myplate.gov URL behind an archive URL (or the URL itself). */
+const originalOf = (u) => { const m = String(u).match(WAYBACK_RE); return m ? m[2].replace(/^http:/, "https:") : u; };
+const timestampOf = (u) => String(u).match(WAYBACK_RE)?.[1] || null;
+/** Where to download a page's photo: the live site, or the archive copy nearest the page's snapshot. */
+const photoFetchUrl = (imageUrl, pageFetchUrl) => {
+  if (!ARCHIVE) return toBase(imageUrl);
+  return `${WAYBACK}/web/${timestampOf(pageFetchUrl) || "2025"}im_/${imageUrl}`;
+};
+
+/** Archived recipe pages, one per recipe, from the archive's index (CDX). */
+async function discoverArchivedRecipes() {
+  const cdx = `${WAYBACK}/cdx/search/cdx?url=www.myplate.gov/recipes/&matchType=prefix&output=json` +
+    `&filter=statuscode:200&filter=mimetype:text/html&fl=original,timestamp&from=2022`;
+  const rows = JSON.parse(await politeFetch(cdx)).slice(1);
+  const latest = new Map(); // slug -> [original, timestamp]
+  for (const [original, ts] of rows) {
+    let u;
+    try { u = new URL(original.replace(/^http:/, "https:")); } catch { continue; }
+    const m = u.pathname.match(/^\/recipes\/([a-z0-9][a-z0-9-]*)\/?$/i);
+    if (!m || u.search && !/^\?page=\d*$/.test(u.search)) continue;
+    const slug = m[1].toLowerCase();
+    if (!latest.has(slug) || latest.get(slug)[1] < ts) latest.set(slug, [`https://www.myplate.gov/recipes/${slug}`, ts]);
+  }
+  console.log(`Found ${latest.size} archived recipe pages.`);
+  return [...latest.values()].map(([orig, ts]) => `${WAYBACK}/web/${ts}id_/${orig}`);
 }
 
 /** Recipe page URL on the address we're crawling (sitemaps on a mirror may list www.myplate.gov links). */
 const onBase = (u) => { const x = new URL(u); return MYPLATE_HOSTS.has(x.host) || x.host === new URL(BASE).host ? BASE + x.pathname : null; };
 /** Any MyPlate URL (pages, sitemaps, photos) moved onto the address we're crawling. */
 const toBase = (u) => { const x = new URL(u); return MYPLATE_HOSTS.has(x.host) ? BASE + x.pathname + x.search : u; };
-const canonicalUrl = (u) => CANONICAL + new URL(u).pathname;
+const canonicalUrl = (u) => CANONICAL + new URL(originalOf(u)).pathname;
 
 /** Recipe URLs from the sitemap, falling back to the paged recipe listing. */
 async function discoverRecipeUrls() {
@@ -142,7 +187,7 @@ async function discoverRecipeUrls() {
   return [...found];
 }
 
-const slugFromUrl = (u) => "myplate-" + new URL(u).pathname.split("/").filter(Boolean).pop().toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 120);
+const slugFromUrl = (u) => "myplate-" + new URL(originalOf(u)).pathname.split("/").filter(Boolean).pop().toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 120);
 
 const DATA_FILE = path.join(__dirname, "..", "data", "myplate-meals.json");
 const PHOTO_DIR = path.join(__dirname, "..", "data", "meal-photos");
@@ -180,7 +225,7 @@ async function main() {
   if (opt("urls")) {
     urls = (await readFile(opt("urls"), "utf8")).split(/\s+/).filter((u) => /^https?:\/\//.test(u)).map((u) => onBase(u) || u);
   } else {
-    urls = await discoverRecipeUrls();
+    urls = ARCHIVE ? await discoverArchivedRecipes() : await discoverRecipeUrls();
   }
   urls = urls.slice(0, LIMIT);
   console.log(`${urls.length} recipes to check.`);
@@ -193,7 +238,7 @@ async function main() {
     if (bySlug.has(slug) && !REFRESH) { report.skipped_existing++; continue; }
     process.stdout.write(`[${n + 1}/${urls.length}] ${url} … `);
     try {
-      const page = parseRecipePage(await politeFetch(url), url);
+      const page = parseRecipePage(await politeFetch(url), originalOf(url));
       const src = classifySource(page.source_name);
       if (!src.federal) {
         console.log(`skip (${src.reason}: ${page.source_name || "none"})`);
@@ -208,14 +253,15 @@ async function main() {
       const entry = {
         slug, title: page.title, description: page.description, servings: page.servings || 4,
         serving_size_g: page.serving_size_g, ingredients: page.ingredients, directions: page.directions,
-        nutrition: page.nutrition, source_name: page.source_name, source_url: canonicalUrl(url), photo: null,
+        nutrition: page.nutrition, source_name: page.source_name, source_url: canonicalUrl(url),
+        archive_url: ARCHIVE ? url.replace("id_/", "/") : undefined, photo: null,
       };
       // Parse now, so the report shows what the app will see.
       const record = buildMealRecord({ ...entry, origin: "myplate" });
 
       if (IMAGES && page.image_url) {
         try {
-          const img = await politeFetch(toBase(page.image_url), { binary: true });
+          const img = await politeFetch(photoFetchUrl(page.image_url, url), { binary: true });
           if (!/^image\/(jpeg|png|webp|gif)$/.test(img.contentType)) throw new Error(`not an image (${img.contentType})`);
           if (img.bytes.length > MAX_IMAGE_BYTES * 3) throw new Error(`image too large (${img.bytes.length} bytes)`);
           const small = await shrinkPhoto(img.bytes, img.contentType);
@@ -250,6 +296,13 @@ async function main() {
   const summary = `Imported ${report.imported.length}, skipped ${report.skipped_non_federal.length} non-federal, ` +
     `${report.skipped_existing} already imported, ${report.skipped_robots.length} blocked by robots.txt, ` +
     `${report.incomplete.length} incomplete, ${report.errors.length} errors.`;
+  if (DRY) {
+    console.log("\n--- Sample of parsed recipes ---");
+    for (const r of report.imported.slice(0, 6)) console.log(JSON.stringify(r, null, 1));
+    console.log("--- Skipped (non-federal) sources ---");
+    for (const r of report.skipped_non_federal.slice(0, 40)) console.log(`  ${r.title}: ${r.source}`);
+    for (const r of report.incomplete) console.log(`  incomplete: ${r.title || r.url} (${r.missing.join(", ")}${r.note ? `: ${r.note}` : ""})`);
+  }
   console.log(`\n${summary}`);
   console.log(`Report: ${path.relative(process.cwd(), file)}`);
   if (!DRY) console.log(`Saved ${bySlug.size} recipes to data/myplate-meals.json and photos to data/meal-photos/.`);
