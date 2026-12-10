@@ -9,12 +9,31 @@ import { banReasons, sanitizeBans } from "./banList.js";
 import { dietConflicts, ALLERGENS, DIETS } from "./dietFilters.js";
 import { evaluateHealth, sanitizeConditions } from "./healthProfiles.js";
 import { getRetailer, DEFAULT_RETAILER } from "../retailers/index.js";
+import { getMealsBySlugs } from "./mealStore.js";
+import { expandMeals, mergeItemLists } from "./mealCatalog.js";
+
+const MAX_PICKED_MEALS = 21;
+
+/** Picked meals from the visual picker: [{slug, servings}] */
+function sanitizeMealPicks(arr) {
+  if (!Array.isArray(arr)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const p of arr) {
+    const slug = String(p?.slug || "");
+    if (!/^[a-z0-9-]{1,140}$/.test(slug) || seen.has(slug)) continue;
+    seen.add(slug);
+    out.push({ slug, servings: Math.max(1, Math.min(24, Math.round(Number(p.servings) || 4))) });
+  }
+  return out.slice(0, MAX_PICKED_MEALS);
+}
 
 const pickKeys = (arr, allowed) => (Array.isArray(arr) ? arr.filter((k) => allowed.some((a) => a.key === k)) : []);
 
 export function validateBuildRequest(b = {}) {
   const rawInput = String(b.rawInput || "").trim();
-  if (!rawInput) return { error: "Please enter some meals or grocery items." };
+  const meals = sanitizeMealPicks(b.meals);
+  if (!rawInput && !meals.length) return { error: "Please pick a meal or enter some grocery items." };
   if (rawInput.length > 4000) return { error: "That list is too long. Please keep it under 4,000 characters." };
   let retailer;
   try { retailer = getRetailer(b.retailer || DEFAULT_RETAILER).id; } catch (e) { return { error: e.message }; }
@@ -22,7 +41,7 @@ export function validateBuildRequest(b = {}) {
   const budget = Math.max(0, Math.min(100, Number.isFinite(Number(b.budget)) ? Number(b.budget) : 70));
   return {
     value: {
-      rawInput, retailer, storeId, budget,
+      rawInput, meals, retailer, storeId, budget,
       bans: sanitizeBans(b.bans),
       avoidAllergens: pickKeys(b.allergens, ALLERGENS),
       diets: pickKeys(b.diets, DIETS),
@@ -114,14 +133,32 @@ async function processItem(item, prefs, send, isClosed) {
   });
 }
 
+async function expandPickedMeals(picks) {
+  if (!picks.length) return { items: [], pantry_staples_assumed: [], meals: [] };
+  const found = await getMealsBySlugs(picks.map((p) => p.slug));
+  const resolved = picks.filter((p) => found.has(p.slug)).map((p) => ({ meal: found.get(p.slug), servings: p.servings }));
+  const out = expandMeals(resolved);
+  return {
+    ...out,
+    meals: resolved.map(({ meal, servings }) => ({ slug: meal.slug, title: meal.title, servings, credit: meal.credit, source_url: meal.source_url })),
+  };
+}
+
 export async function runPipeline(prefs, send, isClosed = () => false) {
   const started = Date.now();
   const retailer = getRetailer(prefs.retailer);
   send({ type: "meta", retailer: { id: retailer.id, name: retailer.name }, storeId: prefs.storeId || null, demoMode: demoMode() });
 
-  const parsed = await parseList(prefs.rawInput, { diet: prefs.diets });
-  const items = parsed.items.map((it, i) => ({ ...it, key: `i${i}` }));
-  send({ type: "items", parser: parsed.parser, pantry_staples_assumed: parsed.pantry_staples_assumed, items });
+  // Picked meals carry their own ingredient lists, so only free text goes to Claude.
+  const picked = await expandPickedMeals(prefs.meals || []);
+  const parsed = prefs.rawInput
+    ? await parseList(prefs.rawInput, { diet: prefs.diets })
+    : { items: [], pantry_staples_assumed: [], parser: "catalog" };
+  const items = mergeItemLists(picked.items, parsed.items)
+    .slice(0, config.maxItemsPerList)
+    .map((it, i) => ({ ...it, key: `i${i}` }));
+  const pantry = [...new Set([...picked.pantry_staples_assumed, ...parsed.pantry_staples_assumed])];
+  send({ type: "items", parser: parsed.parser, pantry_staples_assumed: pantry, meals: picked.meals, items });
 
   const limit = pLimit(config.itemConcurrency);
   await Promise.all(

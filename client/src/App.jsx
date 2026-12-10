@@ -9,20 +9,35 @@ import Disclaimer from "./components/Disclaimer.jsx";
 export default function App() {
   const [options, setOptions] = useState(null);
   const [prefs, setPrefs] = useLocalStorage("cleancart.prefs", {
-    retailer: "walmart", zipCode: "", storeId: "", rawInput: "", budget: 70,
+    retailer: "walmart", zipCode: "", storeId: "", rawInput: "", meals: [], budget: 70,
     bans: null, allergens: [], diets: [], conditions: [],
   });
   const [run, setRun] = useState(null); // { items, results, meta, done, error }
   const [selections, setSelections] = useState({}); // key -> { card, qty }
   const [cart, setCart] = useState(null);
   const abortRef = useRef(null);
+  const [catalog, setCatalog] = useState(null); // { categories, meals }
+  const [fit, setFit] = useState(null); // slug -> { good, warn, conflicts }
 
   useEffect(() => {
     getJson("/api/options").then((o) => {
       setOptions(o);
       setPrefs((p) => ({ ...p, bans: p.bans ?? o.bans.filter((b) => b.default).map((b) => b.key) }));
     }).catch((e) => setRun({ error: e.message }));
+    getJson("/api/meals").then(setCatalog).catch(() => setCatalog({ categories: [], meals: [] }));
   }, []);
+
+  // Profile tags on meal cards. The profile goes in the request body, not the URL.
+  const profileKey = JSON.stringify([prefs.conditions, prefs.allergens, prefs.diets]);
+  useEffect(() => {
+    if (!catalog?.meals?.length) return;
+    if (!prefs.conditions.length && !prefs.allergens.length && !prefs.diets.length) return setFit(null);
+    const t = setTimeout(() => {
+      postJson("/api/meals/fit", { conditions: prefs.conditions, allergens: prefs.allergens, diets: prefs.diets })
+        .then((r) => setFit(r.fit)).catch(() => setFit(null));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [catalog, profileKey]);
 
   async function buildList() {
     abortRef.current?.abort();
@@ -34,7 +49,7 @@ export default function App() {
     try {
       await streamBuildList(prefs, (ev) => {
         if (ev.type === "meta") setRun((r) => ({ ...r, meta: ev }));
-        if (ev.type === "items") setRun((r) => ({ ...r, items: ev.items, pantry: ev.pantry_staples_assumed, parser: ev.parser }));
+        if (ev.type === "items") setRun((r) => ({ ...r, items: ev.items, pantry: ev.pantry_staples_assumed, parser: ev.parser, meals: ev.meals || [] }));
         if (ev.type === "item_result") {
           setRun((r) => ({ ...r, results: { ...r.results, [ev.key]: ev } }));
           if (ev.pick) setSelections((s) => ({ ...s, [ev.key]: { card: ev.pick, qty: null } }));
@@ -87,7 +102,8 @@ export default function App() {
       </header>
 
       <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[380px_1fr]">
-        <InputPanel options={options} prefs={prefs} setPrefs={setPrefs} onBuild={buildList} busy={run && !run.done && !run.error} />
+        <InputPanel options={options} prefs={prefs} setPrefs={setPrefs} onBuild={buildList} busy={run && !run.done && !run.error}
+          catalog={catalog} fit={fit} />
         <ResultsView run={run} selections={selections} onChoose={choose} onQty={setQty} onRemove={remove} />
       </main>
 

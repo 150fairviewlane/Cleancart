@@ -5,7 +5,7 @@ export default function ResultsView({ run, selections, onChoose, onQty, onRemove
     return (
       <section className="flex min-h-[300px] items-center justify-center rounded-2xl border-2 border-dashed border-stone-200 p-10 text-center text-stone-500">
         <div>
-          <p className="text-lg font-medium">Enter your meals and grocery items.</p>
+          <p className="text-lg font-medium">Pick your meals or type your grocery items.</p>
           <p className="mt-1 text-sm">We'll find each one at your store, check the label, and pick the cleanest option.</p>
         </div>
       </section>
@@ -31,6 +31,12 @@ export default function ResultsView({ run, selections, onChoose, onQty, onRemove
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-stone-100">
               <div className="h-full bg-emerald-600 transition-all" style={{ width: `${total ? (finished / total) * 100 : 0}%` }} />
             </div>
+            {run.meals?.length > 0 && (
+              <p className="mt-2 text-xs text-stone-500">
+                Meals: {run.meals.map((m) => `${m.title} (${m.servings} servings)`).join(", ")}.
+                {run.meals.some((m) => m.credit) && <> Recipe: <a className="underline" href="https://www.myplate.gov/myplate-kitchen" target="_blank" rel="noreferrer">USDA MyPlate Kitchen</a>.</>}
+              </p>
+            )}
             {run.parser === "fallback" && (
               <p className="mt-2 text-xs text-amber-700">Meal expansion is off (no ANTHROPIC_API_KEY), so each line was searched as written.</p>
             )}
