@@ -1,8 +1,8 @@
-run = "npm run build && npm start"
+run = "npm install --no-audit --no-fund && npm run build && npm start"
 modules = ["nodejs-22", "postgresql-16"]
 
 [deployment]
-build = ["npm", "run", "build"]
+build = ["sh", "-c", "npm install --no-audit --no-fund && npm run build"]
 run = ["npm", "start"]
 deploymentTarget = "autoscale"
 

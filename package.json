@@ -13,8 +13,9 @@
     "start": "node server.js",
     "monitor": "node jobs/reformulationMonitor.js",
     "test": "node --test \"test/*.test.js\"",
-    "import:myplate": "node scripts/importMyPlate.js",
-    "meal:image": "node scripts/setMealImage.js"
+    "meal:image": "node scripts/setMealImage.js",
+    "preimport:myplate": "npm install --no-audit --no-fund",
+    "import:myplate": "node scripts/importMyPlate.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
