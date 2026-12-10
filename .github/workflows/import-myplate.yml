@@ -5,10 +5,6 @@
 name: Import MyPlate recipes
 
 on:
-  # TEMPORARY: lets the setup branch test the import before merge. Removed before merging.
-  push:
-    branches: [claude/myplate-github-action]
-    paths: [".github/workflows/import-myplate.yml", "scripts/**", "services/**"]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -50,8 +46,8 @@ jobs:
 
       - name: Import
         env:
-          DRY: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[myplate-import]') || github.event_name != 'push' && inputs.dry_run }}
-          LIMIT: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[myplate-import]') && '12' || inputs.limit }}
+          DRY: ${{ inputs.dry_run }}
+          LIMIT: ${{ inputs.limit }}
           REFRESH: ${{ inputs.refresh }}
         run: |
           args=""
@@ -72,7 +68,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit recipes and photos
-        if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[myplate-import]') || github.event_name != 'push' && !inputs.dry_run }}
+        if: ${{ !inputs.dry_run }}
         run: |
           git add data/myplate-meals.json data/meal-photos
           if git diff --cached --quiet; then
