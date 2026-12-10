@@ -353,11 +353,11 @@
     "query": "creamy potato soup",
     "photo_id": 15813478,
     "file": "data/meal-photos/house-potato-soup.jpg",
-    "photographer": "Nobleseed Nobleseed",
-    "photographer_url": "https://www.pexels.com/@nobleseed",
-    "pexels_url": "https://www.pexels.com/photo/loaded-baked-potato-with-cheese-and-bacon-34495400/",
-    "downloaded_id": 34495400,
-    "alt": "Mouthwatering baked potato topped with melted cheese and crispy bacon bits."
+    "photographer": "Dextar Studio ™",
+    "photographer_url": "https://www.pexels.com/@dextarstudio",
+    "pexels_url": "https://www.pexels.com/photo/a-bowl-with-creamy-soup-15813478/",
+    "downloaded_id": 15813478,
+    "alt": "A delicious creamy soup garnished with fresh parsley and lemon slice."
   },
   "house-clam-chowder": {
     "query": "clam chowder",
@@ -453,11 +453,11 @@
     "query": "chicken dumpling stew",
     "photo_id": 35156470,
     "file": "data/meal-photos/house-chicken-and-dumplings.jpg",
-    "photographer": "Gu Ko",
-    "photographer_url": "https://www.pexels.com/@gu-ko-2150570603",
-    "pexels_url": "https://www.pexels.com/photo/homemade-dumplings-on-cooking-mat-36903848/",
-    "downloaded_id": 36903848,
-    "alt": "A selection of freshly prepared dumplings neatly arranged on a cooking mat indoors."
+    "photographer": "Muhammad  Khawar Nazir",
+    "photographer_url": "https://www.pexels.com/@drmkhawarnazir",
+    "pexels_url": "https://www.pexels.com/photo/delicious-chicken-stew-with-potatoes-and-herbs-35156470/",
+    "downloaded_id": 35156470,
+    "alt": "Savor this hearty chicken stew with tender potatoes and fresh herbs in a rich sauce."
   },
   "house-chicken-enchiladas": {
     "query": "enchiladas",
@@ -683,11 +683,11 @@
     "query": "biscuits and gravy breakfast",
     "photo_id": 36903813,
     "file": "data/meal-photos/house-biscuits-gravy.jpg",
-    "photographer": "Natalia Olivera",
-    "photographer_url": "https://www.pexels.com/@nataliaolivera",
-    "pexels_url": "https://www.pexels.com/photo/freshly-baked-homemade-biscuits-in-paper-bag-30666792/",
-    "downloaded_id": 30666792,
-    "alt": "Close-up of homemade biscuits in a brown paper bag, showcasing a warm, rustic look."
+    "photographer": "Gu Ko",
+    "photographer_url": "https://www.pexels.com/@gu-ko-2150570603",
+    "pexels_url": "https://www.pexels.com/photo/freshly-baked-biscuits-on-wooden-plate-36903813/",
+    "downloaded_id": 36903813,
+    "alt": "Golden, homemade biscuits arranged on a wooden plate, ready to enjoy."
   },
   "house-veggie-omelet": {
     "query": "vegetable omelette",
@@ -733,10 +733,10 @@
     "query": "cornbread",
     "photo_id": 9928325,
     "file": "data/meal-photos/house-cornbread.jpg",
-    "photographer": "Ederik Palencia Ferreira",
-    "photographer_url": "https://www.pexels.com/@ederik-palencia-ferreira-41034477",
-    "pexels_url": "https://www.pexels.com/photo/close-up-shot-of-asparagus-frittata-7442460/",
-    "downloaded_id": 7442460,
-    "alt": "Close-up of a delicious asparagus frittata paired with cornbread, a perfect breakfast choice."
+    "photographer": "Dasha Klimova",
+    "photographer_url": "https://www.pexels.com/@doraklimova",
+    "pexels_url": "https://www.pexels.com/photo/photo-of-brown-bread-9928325/",
+    "downloaded_id": 9928325,
+    "alt": "Top view of a freshly baked loaf of bread on parchment paper, showcasing its golden crust and texture."
   }
 }
