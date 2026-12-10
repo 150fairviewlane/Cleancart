@@ -20,8 +20,13 @@ const demoImage = (label) =>
   "data:image/svg+xml;utf8," +
   encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" rx="16" fill="#e8f5e9"/><text x="80" y="88" font-family="sans-serif" font-size="20" fill="#2e7d32" text-anchor="middle">${label}</text></svg>`);
 
+// About one search in three has its clean options out of stock, so demo mode
+// shows the out-of-stock flow.
+const cleanOutOfStock = (q) => parseInt(createHash("md5").update(q).digest("hex").slice(0, 4), 16) % 3 === 0;
+
 export function demoSearch(searchQuery) {
   const q = searchQuery.toLowerCase();
+  const oos = cleanOutOfStock(q);
   return VARIANTS.map((v, i) => {
     const item_id = idFor(`${q}|${i}`);
     const product = {
@@ -33,6 +38,7 @@ export function demoSearch(searchQuery) {
       thumbnail: demoImage(v.brand.split(" ")[1]),
       url: `https://www.walmart.com/ip/${item_id}`,
       sponsored: false,
+      in_stock: !(oos && (i === 0 || i === 3)),
       rating: 4.2,
       demo: true,
     };
@@ -40,6 +46,7 @@ export function demoSearch(searchQuery) {
       upc: v.upc ? `0${item_id}` : null,
       brand: v.brand,
       ingredients_text: v.ingredients(q),
+      available: !(oos && (i === 0 || i === 3)),
     });
     return product;
   });

@@ -6,9 +6,9 @@ import { getRetailer } from "../retailers/index.js";
 
 const normalize = (s) => s.toLowerCase().replace(/\s+/g, " ").trim();
 
-export async function searchProducts(retailerId, searchQuery, storeId) {
+export async function searchProducts(retailerId, searchQuery, storeId, page = 1) {
   const retailer = getRetailer(retailerId);
-  const key = `${retailer.id}|${storeId || "any"}|${normalize(searchQuery)}`;
+  const key = `${retailer.id}|${storeId || "any"}|${normalize(searchQuery)}${page > 1 ? `|p${page}` : ""}`;
   const useCache = !demoMode();
   if (useCache) {
     const hit = await query(
@@ -17,8 +17,8 @@ export async function searchProducts(retailerId, searchQuery, storeId) {
     );
     if (hit.rows[0]) return hit.rows[0].results;
   }
-  const results = (await retailer.search(searchQuery, { storeId, limit: config.searchResultsPerItem }))
-    .map((r) => ({ ...r, retailer: retailer.id }));
+  const results = (await retailer.search(searchQuery, { storeId, limit: config.searchResultsPerItem, page }))
+    .map((r) => ({ ...r, in_stock: r.in_stock !== false, retailer: retailer.id }));
   if (useCache) {
     await query(
       `INSERT INTO search_cache (cache_key, results, fetched_at) VALUES ($1, $2, NOW())

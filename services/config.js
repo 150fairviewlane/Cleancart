@@ -9,13 +9,13 @@ export const config = {
   affiliateCampaignId: process.env.WALMART_AFFILIATE_CAMPAIGN_ID || "9383",
 
   // Cost and speed limits
-  searchResultsPerItem: 8,       // results kept from each Walmart search
+  searchResultsPerItem: 12,      // results kept from each store search (in stock or not)
   candidatesToVet: 4,            // only the top N get ingredient lookups
   maxItemsPerList: 40,
   serpApiConcurrency: 4,         // parallel SerpApi calls
   itemConcurrency: 3,            // grocery items processed in parallel
   vettingTtlDays: 60,
-  searchCacheHours: 24,
+  searchCacheHours: 6,           // stock changes during the day
   storeCacheDays: 30,
 };
 
