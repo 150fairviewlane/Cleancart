@@ -1,15 +1,49 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getJson, postJson, streamBuildList } from "./api.js";
 import { useLocalStorage } from "./useLocalStorage.js";
-import InputPanel from "./components/InputPanel.jsx";
+import MealsStep from "./components/MealsStep.jsx";
+import SetupStep from "./components/SetupStep.jsx";
 import ResultsView from "./components/ResultsView.jsx";
 import CartBar from "./components/CartBar.jsx";
 import Disclaimer from "./components/Disclaimer.jsx";
+import { Icon, Logo } from "./components/ui.jsx";
 
 // Every product id shown for an item, so "Find another" never repeats one.
 const shownIds = (r) => [r.pick, ...(r.backups || []), ...(r.alternatives || [])].filter(Boolean).map((c) => c.item_id);
 
+const STEPS = [
+  { key: "meals", label: "Meals" },
+  { key: "setup", label: "Store & health" },
+  { key: "cart", label: "Your cart" },
+];
+
+function StepNav({ step, setStep, canSetup, canCart }) {
+  const at = STEPS.findIndex((s) => s.key === step);
+  return (
+    <nav aria-label="Steps" className="flex flex-1 justify-center gap-1 sm:gap-2">
+      {STEPS.map((s, i) => {
+        const current = s.key === step;
+        const done = i < at;
+        const enabled = s.key === "meals" || (s.key === "setup" && canSetup) || (s.key === "cart" && canCart);
+        return (
+          <button key={s.key} type="button" disabled={!enabled || current} onClick={() => setStep(s.key)} aria-current={current ? "step" : undefined}
+            className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[15px] font-semibold transition sm:px-4 ${
+              current ? "bg-ink text-white" : done ? "text-leaf hover:bg-leaf-soft" : "text-muted disabled:opacity-60"}`}>
+            <span className={`grid h-6 w-6 place-items-center rounded-full text-[13px] ${
+              current ? "bg-white text-ink" : done ? "bg-leaf text-white" : "ring-[1.5px] ring-line-strong"}`}>
+              {done ? <Icon name="check" className="h-3.5 w-3.5" strokeWidth={4} /> : i + 1}
+            </span>
+            <span className={current ? "" : "hidden md:inline"}>{s.label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
 export default function App() {
+  const [step, setStepRaw] = useState("meals");
+  const setStep = (s) => { setStepRaw(s); window.scrollTo({ top: 0 }); };
   const [options, setOptions] = useState(null);
   const [prefs, setPrefs] = useLocalStorage("cleancart.prefs", {
     retailer: "walmart", zipCode: "", storeId: "", rawInput: "", meals: [], budget: 70,
@@ -134,29 +168,41 @@ export default function App() {
     [run, selections, skipped]
   );
 
+  const knownPicks = (prefs.meals || []).filter((p) => (catalog?.meals || []).some((m) => m.slug === p.slug));
+  const hasInput = knownPicks.length > 0 || Boolean(prefs.rawInput.trim());
+  const busy = Boolean(run && !run.done && !run.error);
+
   return (
-    <div className="min-h-screen pb-36">
-      <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <div>
-            <h1 className="text-2xl font-bold text-emerald-800">CleanCart</h1>
-            <p className="text-sm text-stone-500">Your meal plan, filtered for clean ingredients, in one cart.</p>
-          </div>
-          {options?.demoMode && (
-            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">Demo data: add SERPAPI_KEY for live products</span>
-          )}
+    <div className="min-h-screen overflow-x-clip">
+      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-8">
+          <button type="button" onClick={() => setStep("meals")} aria-label="CleanCart home" className="shrink-0"><Logo /></button>
+          <StepNav step={step} setStep={setStep} canSetup={hasInput} canCart={Boolean(run?.items)} />
+          {options?.demoMode ? (
+            <span className="hidden shrink-0 rounded-full bg-clay-soft px-3 py-1.5 text-xs font-semibold text-clay lg:inline" title="Add SERPAPI_KEY for live products">Demo data</span>
+          ) : <span className="hidden w-[84px] lg:block" />}
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[380px_1fr]">
-        <InputPanel options={options} prefs={prefs} setPrefs={setPrefs} onBuild={buildList} busy={run && !run.done && !run.error}
-          catalog={catalog} fit={fit} />
-        <ResultsView run={run} selections={selections} skipped={skipped} finding={finding}
-          onChoose={choose} onQty={setQty} onSkip={skip} onUnskip={unskip} onFind={findAnother} />
-      </main>
+      {step !== "cart" && run?.error && !run.items && (
+        <p className="mx-auto mt-4 max-w-6xl rounded-2xl bg-red-50 px-4 py-3 text-red-800 sm:px-8">{run.error}</p>
+      )}
 
-      <Disclaimer />
-      <CartBar cart={cart} cartItems={cartItems} missing={missing} retailerName={run?.meta?.retailer?.name || "Walmart"} />
+      {step === "meals" && <MealsStep catalog={catalog} fit={fit} prefs={prefs} setPrefs={setPrefs} onNext={() => setStep("setup")} />}
+      {step === "setup" && (
+        <SetupStep options={options} catalog={catalog} prefs={prefs} setPrefs={setPrefs} busy={busy}
+          onBack={() => setStep("meals")} onBuild={() => { buildList(); setStep("cart"); }} />
+      )}
+      {step === "cart" && (
+        <>
+          <ResultsView run={run} catalog={catalog} selections={selections} skipped={skipped} finding={finding}
+            onChoose={choose} onQty={setQty} onSkip={skip} onUnskip={unskip} onFind={findAnother}
+            onRestart={() => setStep("meals")} />
+          <CartBar cart={cart} cartItems={cartItems} missing={missing} busy={busy} retailerName={run?.meta?.retailer?.name || "Walmart"} />
+        </>
+      )}
+
+      <div className="pb-32"><Disclaimer /></div>
     </div>
   );
 }
