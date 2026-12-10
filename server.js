@@ -12,8 +12,7 @@ import { runPipeline, validateBuildRequest } from "./services/pipeline.js";
 import { expireProduct } from "./services/ingredientVetter.js";
 import { BAN_CATEGORIES, DEFAULT_BANS } from "./services/banList.js";
 import { DIETS, ALLERGENS } from "./services/dietFilters.js";
-import { listMeals, getMealImage, seedHouseMeals } from "./services/mealStore.js";
-import { syncHouseMealPhotos } from "./services/houseMealPhotos.js";
+import { listMeals, getMealImage, seedMeals, PHOTO_DIR } from "./services/mealStore.js";
 import { MEAL_CATEGORIES, TAG_LABELS, mealFit } from "./services/mealCatalog.js";
 import { sanitizeConditions } from "./services/healthProfiles.js";
 
@@ -135,6 +134,9 @@ app.post("/api/products/:retailer/:itemId/refresh", refreshLimiter, async (req, 
   res.json({ ok: true, expired: found, message: found ? "We'll re-check this label on your next search." : "Product not in cache yet." });
 });
 
+// Meal photos committed with the app (data/meal-photos/).
+app.use("/meal-photos", express.static(PHOTO_DIR, { maxAge: "7d", fallthrough: false }));
+
 // ---------- Frontend ----------
 const dist = path.join(__dirname, "client", "dist");
 if (existsSync(dist)) {
@@ -144,8 +146,10 @@ if (existsSync(dist)) {
 
 const port = Number(process.env.PORT) || 3000;
 await initDb();
-await seedHouseMeals().then((n) => console.log(`[meals] ${n} house meals seeded`), (e) => console.error("[meals] seed failed:", e.message));
-await syncHouseMealPhotos().then((n) => n && console.log(`[meals] ${n} house meal photos loaded`), (e) => console.error("[meals] photo sync failed:", e.message));
+await seedMeals().then(
+  (n) => console.log(`[meals] loaded ${n.house} house meals, ${n.myplate} MyPlate recipes, ${n.photos} photos`),
+  (e) => console.error("[meals] seed failed:", e.message)
+);
 app.listen(port, "0.0.0.0", () => {
   console.log(`CleanCart API on :${port}${demoMode() ? " (demo mode: SERPAPI_KEY not set)" : ""}`);
 });

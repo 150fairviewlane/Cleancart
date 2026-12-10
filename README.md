@@ -95,16 +95,17 @@ for anything not in the picker, and same-named items from both are merged.
   because Replit deployments don't keep files written at runtime) and served from `/api/meals/:slug/image`.
 - **House staples**: `data/houseMeals.js` has 32 American staples (chicken parm, beef stew, meatloaf, tacos…).
   They're re-seeded on every start.
-- **House staple photos** come from Pexels and are committed in `data/meal-photos/`, with the photographer
-  credit and Pexels link in `data/houseMealPhotos.json`. The server loads them into `meal_images` on start,
-  and each card shows the credit. The "Fetch Pexels meal photos" GitHub Action downloads them (needs a
-  `PEXELS_API_KEY` repository secret). To swap one, set its `photo_id` to the number at the end of a
-  pexels.com/photo/… URL and push; or run `PEXELS_API_KEY=... node scripts/fetchPexelsPhotos.js` locally.
-- **USDA MyPlate Kitchen import** (one-time): `npm run import:myplate -- --dry-run --limit 20` to preview,
-  then `npm run import:myplate` against the production `DATABASE_URL`. It reads robots.txt first and stops if
-  it can't, waits at least 6 seconds between requests, and imports only recipes whose "Source:" is a federal
-  agency with no university, extension, state or county partner. Skipped recipes are listed in
-  `import-reports/` for review. It is resumable; `--refresh` re-imports. MyPlate meals show
-  "Recipe: USDA MyPlate Kitchen".
+- **House staple photos** come from Pexels and are committed in `data/meal-photos/<slug>.jpg`, with the
+  photographer credit and Pexels link in `data/houseMealPhotos.json`; each card shows the credit. The
+  "Fetch Pexels meal photos" GitHub Action downloads them (needs a `PEXELS_API_KEY` repository secret). To swap
+  one, set its `photo_id` to the number at the end of a pexels.com/photo/… URL and push.
+- **USDA MyPlate Kitchen import**: run the **Import MyPlate recipes** GitHub Action (Actions tab, Run workflow;
+  leave "Dry run" ticked first). It reads robots.txt first and stops if it can't, waits at least 6 seconds between
+  requests, and imports only recipes whose "Source:" is a federal agency with no university, extension, state or
+  county partner. It writes `data/myplate-meals.json` and small WebP photos in `data/meal-photos/` and commits
+  them. The report (including skipped recipes) is attached to the run. It is resumable; "refresh" re-imports.
+  MyPlate meals show "Recipe: USDA MyPlate Kitchen".
+- **Loading**: on every start the server loads house meals, `data/myplate-meals.json` and the photo files into the
+  `meals` table, so deploying new data needs only a Pull and Run in Replit.
 - **Health profile tags**: `POST /api/meals/fit` returns, per meal, tags that suit the profile
   (e.g. "Lower sodium" for high blood pressure), warnings, and allergen or diet conflicts.
