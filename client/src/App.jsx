@@ -173,7 +173,7 @@ export default function App() {
   const busy = Boolean(run && !run.done && !run.error);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-clip">
       <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-8">
           <button type="button" onClick={() => setStep("meals")} aria-label="CleanCart home" className="shrink-0"><Logo /></button>

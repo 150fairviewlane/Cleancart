@@ -23,7 +23,7 @@ export default function CartBar({ cart, cartItems, missing = [], retailerName, b
   const urls = cart?.cartUrls || [];
   return (
     <BottomBar>
-      <div className="min-w-0 flex-1 pl-1">
+      <div className="min-w-0 basis-full pl-1 sm:basis-auto sm:flex-1">
         <p className="text-lg font-bold">
           {cartItems.length} {cartItems.length === 1 ? "item" : "items"} · about ${total.toFixed(2)}
         </p>
@@ -34,16 +34,17 @@ export default function CartBar({ cart, cartItems, missing = [], retailerName, b
         )}
       </div>
       <GhostButton onClick={copy} disabled={!cartItems.length && !missing.length} className="disabled:opacity-40">
-        <Icon name={copied ? "check" : "copy"} />{copied ? "Copied" : "Copy list"}
+        <Icon name={copied ? "check" : "copy"} /><span className="sr-only sm:not-sr-only">{copied ? "Copied" : "Copy list"}</span>
       </GhostButton>
       {urls.length === 0 ? (
-        <span className="inline-flex min-h-13 flex-1 items-center justify-center rounded-2xl bg-sun/40 px-6 text-[17px] font-bold text-white/80 sm:flex-none">
-          {busy ? "Filling your cart…" : `Send all to ${retailerName} cart`}
+        <span className="inline-flex min-h-13 flex-1 items-center justify-center whitespace-nowrap rounded-2xl bg-sun/40 px-5 text-[17px] font-bold text-white/80 sm:flex-none">
+          {busy ? "Filling your cart…" : `Send all to ${retailerName}`}
         </span>
       ) : urls.map((url, i) => (
         <a key={url} href={url} target="_blank" rel="noreferrer"
-          className="inline-flex min-h-13 flex-1 items-center justify-center gap-2.5 rounded-2xl bg-sun px-6 text-[17px] font-bold text-ink transition hover:bg-sun-dark sm:flex-none">
-          Send all to {retailerName} cart{urls.length > 1 ? ` (part ${i + 1})` : ""}{preview ? " (preview)" : ""}
+          className="inline-flex min-h-13 flex-1 items-center justify-center gap-2.5 whitespace-nowrap rounded-2xl bg-sun px-5 text-[17px] font-bold text-ink transition hover:bg-sun-dark sm:flex-none">
+          {urls.length > 1 ? `Send part ${i + 1} to ${retailerName}` : `Send all to ${retailerName}`}
+          {preview && <span className="hidden font-medium sm:inline">(preview)</span>}
           <Icon name="arrow" strokeWidth={2.4} />
         </a>
       ))}

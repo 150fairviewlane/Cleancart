@@ -8,7 +8,7 @@ export function Logo() {
         <path d="M10 22c0-7 5-12 14-12-1 8-5 13-12 13" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
         <path d="M11 23l6-6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
-      <span className="font-display text-2xl font-extrabold tracking-tight">CleanCart</span>
+      <span className="hidden font-display text-2xl font-extrabold tracking-tight sm:inline">CleanCart</span>
     </span>
   );
 }
@@ -76,7 +76,7 @@ export function BottomBar({ children }) {
 export function PrimaryButton({ children, className = "", ...props }) {
   return (
     <button type="button" {...props}
-      className={`inline-flex min-h-13 items-center justify-center gap-2.5 rounded-2xl bg-sun px-6 text-[17px] font-bold text-ink transition hover:bg-sun-dark disabled:cursor-not-allowed disabled:opacity-40 ${className}`}>
+      className={`inline-flex min-h-13 items-center justify-center gap-2.5 whitespace-nowrap rounded-2xl bg-sun px-5 sm:px-6 text-[17px] font-bold text-ink transition hover:bg-sun-dark disabled:cursor-not-allowed disabled:opacity-40 ${className}`}>
       {children}
     </button>
   );
@@ -85,7 +85,7 @@ export function PrimaryButton({ children, className = "", ...props }) {
 export function GhostButton({ children, className = "", ...props }) {
   return (
     <button type="button" {...props}
-      className={`inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl px-5 font-semibold text-white ring-1 ring-white/25 ring-inset transition hover:bg-white/10 ${className}`}>
+      className={`inline-flex min-h-13 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 sm:px-5 font-semibold text-white ring-1 ring-white/25 ring-inset transition hover:bg-white/10 ${className}`}>
       {children}
     </button>
   );
