@@ -2,257 +2,321 @@
   "house-chicken-parmesan": {
     "query": "chicken parmesan",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-chicken-parmesan.jpg",
+    "photographer": "Mahmoud Salem",
+    "photographer_url": "https://www.pexels.com/@peno33",
+    "pexels_url": "https://www.pexels.com/photo/delicious-chicken-parmesan-with-pasta-and-cheese-31064273/",
+    "downloaded_id": 31064273,
+    "alt": "Tasty chicken parmesan with pasta and fresh ingredients on a rustic table."
   },
   "house-beef-stew": {
     "query": "beef stew",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-beef-stew.jpg",
+    "photographer": "SAMY PHOTOGRAPHY",
+    "photographer_url": "https://www.pexels.com/@samy-photography-2157582079",
+    "pexels_url": "https://www.pexels.com/photo/traditional-mexican-beef-stew-in-a-bowl-34822475/",
+    "downloaded_id": 34822475,
+    "alt": "Delicious Mexican beef stew with potatoes and herbs, perfect for a comforting meal."
   },
   "house-meatloaf": {
     "query": "meatloaf",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-meatloaf.jpg",
+    "photographer": "Zoltan Istella",
+    "photographer_url": "https://www.pexels.com/@zoltan-istella-2151262287",
+    "pexels_url": "https://www.pexels.com/photo/delicious-meatloaf-with-egg-and-zesty-potatoes-31673752/",
+    "downloaded_id": 31673752,
+    "alt": "Tasty meatloaf with egg centerpiece served with potatoes. Perfect for a hearty meal."
   },
   "house-spaghetti-meatballs": {
     "query": "spaghetti and meatballs",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-spaghetti-meatballs.jpg",
+    "photographer": "foxy tati",
+    "photographer_url": "https://www.pexels.com/@foxy-tati-1963297379",
+    "pexels_url": "https://www.pexels.com/photo/gourmet-plateau-of-spaghetti-and-meatballs-34480434/",
+    "downloaded_id": 34480434,
+    "alt": "A gourmet dish featuring spaghetti with creamy sauce and meatballs served on a white plate."
   },
   "house-chili": {
     "query": "chili con carne bowl",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-chili.jpg",
+    "photographer": "Magda Ehlers",
+    "photographer_url": "https://www.pexels.com/@magda-ehlers-pexels",
+    "pexels_url": "https://www.pexels.com/photo/hearty-mexican-chili-with-tortilla-and-avocado-32667184/",
+    "downloaded_id": 32667184,
+    "alt": "A bowl of hearty Mexican chili topped with avocado, served with tortilla on a wooden table."
   },
   "house-beef-tacos": {
     "query": "beef tacos",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-beef-tacos.jpg",
+    "photographer": "Chitokan C.",
+    "photographer_url": "https://www.pexels.com/@chitokan",
+    "pexels_url": "https://www.pexels.com/photo/close-up-photograph-of-a-plate-with-tacos-3264572/",
+    "downloaded_id": 3264572,
+    "alt": "Close-up of beef tacos with cilantro and lime on a plate, showcasing Mexican cuisine."
   },
   "house-mac-and-cheese": {
     "query": "baked mac and cheese",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-mac-and-cheese.jpg",
+    "photographer": "Denys Gromov",
+    "photographer_url": "https://www.pexels.com/@jdgromov",
+    "pexels_url": "https://www.pexels.com/photo/cheese-and-meat-in-box-12916866/",
+    "downloaded_id": 12916866,
+    "alt": "Savor this delicious bacon mac and cheese in a rustic paper bowl, perfect for comfort food lovers."
   },
   "house-chicken-noodle-soup": {
     "query": "chicken noodle soup",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-chicken-noodle-soup.jpg",
+    "photographer": "Jana Ohajdova",
+    "photographer_url": "https://www.pexels.com/@jankao",
+    "pexels_url": "https://www.pexels.com/photo/a-close-up-shot-of-noodles-in-a-bowl-10172749/",
+    "downloaded_id": 10172749,
+    "alt": "Capture of a flavorful chicken noodle soup with garnishes in a rustic setting."
   },
   "house-pot-roast": {
     "query": "pot roast",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-pot-roast.jpg",
+    "photographer": "Thiago Rebouças",
+    "photographer_url": "https://www.pexels.com/@thiagoreboucasft",
+    "pexels_url": "https://www.pexels.com/photo/meat-and-fruit-on-plate-6545671/",
+    "downloaded_id": 6545671,
+    "alt": "Tender pot roast served with carrots and potatoes on a white plate."
   },
   "house-pulled-pork": {
     "query": "pulled pork sandwich",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-pulled-pork.jpg",
+    "photographer": "Nobleseed Nobleseed",
+    "photographer_url": "https://www.pexels.com/@nobleseed",
+    "pexels_url": "https://www.pexels.com/photo/delicious-pulled-pork-sandwich-with-coleslaw-34495401/",
+    "downloaded_id": 34495401,
+    "alt": "Tasty pulled pork sandwich topped with coleslaw on checkered paper outdoors."
   },
   "house-cheeseburgers": {
     "query": "cheeseburger",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-cheeseburgers.jpg",
+    "photographer": "Thiago Miranda",
+    "photographer_url": "https://www.pexels.com/@thfotodesign",
+    "pexels_url": "https://www.pexels.com/photo/cheese-on-burger-patties-on-a-griller-11220676/",
+    "downloaded_id": 11220676,
+    "alt": "Close-up of cheeseburgers cooking on a charcoal barbecue grill, perfect for outdoor summer gatherings."
   },
   "house-grilled-cheese-tomato-soup": {
     "query": "grilled cheese tomato soup",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-grilled-cheese-tomato-soup.jpg",
+    "photographer": "Roberto  Muñoz",
+    "photographer_url": "https://www.pexels.com/@roberto-munoz-328307461",
+    "pexels_url": "https://www.pexels.com/photo/delicious-healthy-meal-13883710/",
+    "downloaded_id": 13883710,
+    "alt": "Top view of a healthy vegetarian meal featuring grilled cheese and vegetable soup. Perfect for a wholesome dinner."
   },
   "house-shepherds-pie": {
     "query": "shepherds pie",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-shepherds-pie.jpg",
+    "photographer": "Esra Bürcün Erşahin",
+    "photographer_url": "https://www.pexels.com/@esraburcunersahin",
+    "pexels_url": "https://www.pexels.com/photo/shepherds-and-flock-in-snowy-landscape-39236555/",
+    "downloaded_id": 39236555,
+    "alt": "Aerial view of shepherds guiding sheep in a snowy field, with a dog and horse."
   },
   "house-chicken-pot-pie": {
     "query": "chicken pot pie",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-chicken-pot-pie.jpg",
+    "photographer": "Mayara Caroline  Mombelli",
+    "photographer_url": "https://www.pexels.com/@mayaramombellifotografias",
+    "pexels_url": "https://www.pexels.com/photo/delicious-chicken-pot-pie-on-orange-plate-39070796/",
+    "downloaded_id": 39070796,
+    "alt": "Close-up of a savory chicken pot pie with a slice cut out, showing filling."
   },
   "house-lasagna": {
     "query": "lasagna",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-lasagna.jpg",
+    "photographer": "Christian Moises Pahati",
+    "photographer_url": "https://www.pexels.com/@christian-moises-pahati-3856199",
+    "pexels_url": "https://www.pexels.com/photo/baked-lasagna-on-a-disposable-food-tray-5724557/",
+    "downloaded_id": 5724557,
+    "alt": "A freshly baked lasagna with golden cheese crust captured from above in a foil tray."
   },
   "house-chicken-alfredo": {
     "query": "fettuccine alfredo chicken",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-chicken-alfredo.jpg",
+    "photographer": "Engin Akyurt",
+    "photographer_url": "https://www.pexels.com/@enginakyurt",
+    "pexels_url": "https://www.pexels.com/photo/delicious-traditional-italian-fettuccine-alfredo-pasta-11220209/",
+    "downloaded_id": 11220209,
+    "alt": "Delicious fettuccine alfredo with chicken on a rustic wooden table."
   },
   "house-chicken-fajitas": {
     "query": "chicken fajitas",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-chicken-fajitas.jpg",
+    "photographer": "DΛVΞ GΛRCIΛ",
+    "photographer_url": "https://www.pexels.com/@davegarcia",
+    "pexels_url": "https://www.pexels.com/photo/grilled-chicken-fajitas-with-fresh-peppers-32371267/",
+    "downloaded_id": 32371267,
+    "alt": "Sliced grilled chicken served with red and green peppers, perfect for fajitas."
   },
   "house-sloppy-joes": {
     "query": "sloppy joe sandwich",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-sloppy-joes.jpg",
+    "photographer": "Tolga Aslantürk",
+    "photographer_url": "https://www.pexels.com/@tolgaaslanturk",
+    "pexels_url": "https://www.pexels.com/photo/toasted-sandwiches-beside-fried-french-fries-11256670/",
+    "downloaded_id": 11256670,
+    "alt": "A delectable toasted sandwich paired with crispy golden French fries, perfect for a lunch snack."
   },
   "house-baked-salmon": {
     "query": "baked salmon lemon",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-baked-salmon.jpg",
+    "photographer": "Cristian Mihaila",
+    "photographer_url": "https://www.pexels.com/@crysnet",
+    "pexels_url": "https://www.pexels.com/photo/grilled-vegetables-and-fish-served-on-white-plate-14537684/",
+    "downloaded_id": 14537684,
+    "alt": "Gourmet grilled salmon served with roasted vegetables and lemon slice on a white plate."
   },
   "house-fried-chicken": {
     "query": "fried chicken",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-fried-chicken.jpg",
+    "photographer": "Terrance Barksdale",
+    "photographer_url": "https://www.pexels.com/@perfect-lens",
+    "pexels_url": "https://www.pexels.com/photo/fried-chicken-on-paper-towel-9872916/",
+    "downloaded_id": 9872916,
+    "alt": "Golden brown fried chicken wings on a paper towel, showcasing a delicious, crispy texture."
   },
   "house-pork-chops": {
     "query": "pork chops",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-pork-chops.jpg",
+    "photographer": "Bulat Khamitov",
+    "photographer_url": "https://www.pexels.com/@bulat",
+    "pexels_url": "https://www.pexels.com/photo/seasoned-and-sliced-pork-on-a-chopping-board-5500663/",
+    "downloaded_id": 5500663,
+    "alt": "Freshly seasoned pork chops with spices on a wooden chopping board, ready for cooking."
   },
   "house-stuffed-peppers": {
     "query": "stuffed bell peppers",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-stuffed-peppers.jpg",
+    "photographer": "Nadin Sh",
+    "photographer_url": "https://www.pexels.com/@nadin-sh-78971847",
+    "pexels_url": "https://www.pexels.com/photo/baked-bell-pepper-15747862/",
+    "downloaded_id": 15747862,
+    "alt": "Savor a gourmet stuffed red bell pepper on creamy sauce, perfect for any meal."
   },
   "house-sausage-sheet-pan": {
     "query": "roasted sausage vegetables",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-sausage-sheet-pan.jpg",
+    "photographer": "Patrick Nizan",
+    "photographer_url": "https://www.pexels.com/@patrick-nizan-115343504",
+    "pexels_url": "https://www.pexels.com/photo/hearty-plate-of-sausages-with-roasted-potatoes-36865008/",
+    "downloaded_id": 36865008,
+    "alt": "Delicious plate featuring sausages, roasted potatoes, and mixed vegetables for a hearty meal."
   },
   "house-chicken-caesar-salad": {
     "query": "chicken caesar salad",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-chicken-caesar-salad.jpg",
+    "photographer": "khezez  | خزاز",
+    "photographer_url": "https://www.pexels.com/@khezez",
+    "pexels_url": "https://www.pexels.com/photo/delicious-caesar-salad-with-grilled-chicken-29935339/",
+    "downloaded_id": 29935339,
+    "alt": "Appetizing Caesar salad with grilled chicken, croutons, and Parmesan cheese, perfect for a gourmet meal."
   },
   "house-blt": {
     "query": "BLT sandwich",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-blt.jpg",
+    "photographer": "Malcolm Garret",
+    "photographer_url": "https://www.pexels.com/@malcolm-garret-3023588",
+    "pexels_url": "https://www.pexels.com/photo/photo-of-food-on-white-plate-9840180/",
+    "downloaded_id": 9840180,
+    "alt": "Top view of a BLT sandwich with crispy potatoes and dips on a plate."
   },
   "house-pancakes": {
     "query": "pancakes stack",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-pancakes.jpg",
+    "photographer": "Tea Creative",
+    "photographer_url": "https://www.pexels.com/@teacreativelife",
+    "pexels_url": "https://www.pexels.com/photo/syrup-falling-on-a-stack-of-pancakes-5317627/",
+    "downloaded_id": 5317627,
+    "alt": "Delicious pancakes stacked high, drenched in syrup, perfect for breakfast lovers."
   },
   "house-french-toast": {
     "query": "french toast",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-french-toast.jpg",
+    "photographer": "Vitaly Gorbachev",
+    "photographer_url": "https://www.pexels.com/@vitalyagorbachev",
+    "pexels_url": "https://www.pexels.com/photo/cake-with-fruits-12091684/",
+    "downloaded_id": 12091684,
+    "alt": "French toast served with berries and syrup on a white plate, perfect for breakfast or brunch."
   },
   "house-bacon-eggs": {
     "query": "bacon eggs toast breakfast",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-bacon-eggs.jpg",
+    "photographer": "Ketut Subiyanto",
+    "photographer_url": "https://www.pexels.com/@ketut-subiyanto",
+    "pexels_url": "https://www.pexels.com/photo/eggs-and-bacon-for-breakfast-4746562/",
+    "downloaded_id": 4746562,
+    "alt": "A casual breakfast scene with bacon, eggs, toast, and coffee shared by two people."
   },
   "house-breakfast-burritos": {
     "query": "breakfast burrito",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-breakfast-burritos.jpg",
+    "photographer": "Polina Tankilevitch",
+    "photographer_url": "https://www.pexels.com/@polina-tankilevitch",
+    "pexels_url": "https://www.pexels.com/photo/a-person-holding-burrito-5848079/",
+    "downloaded_id": 5848079,
+    "alt": "Delicious breakfast burrito with eggs and cheese held by hands."
   },
   "house-jambalaya": {
     "query": "jambalaya",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-jambalaya.jpg",
+    "photographer": "Dreamscolor Media",
+    "photographer_url": "https://www.pexels.com/@dreamscolor",
+    "pexels_url": "https://www.pexels.com/photo/lunch-at-classic-french-restaurant-and-bakery-c-est-la-vie-19029457/",
+    "downloaded_id": 19029457,
+    "alt": "Close-up of a savory pasta dish topped with fresh herbs and cheese."
   },
   "house-shrimp-and-grits": {
     "query": "shrimp and grits",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-shrimp-and-grits.jpg",
+    "photographer": "Valeria Boltneva",
+    "photographer_url": "https://www.pexels.com/@valeriya",
+    "pexels_url": "https://www.pexels.com/photo/close-up-of-a-bowl-of-raw-shrimps-21771249/",
+    "downloaded_id": 21771249,
+    "alt": "High-quality close-up of raw shrimps in a blue bowl, perfect for seafood-themed culinary projects."
   },
   "house-chicken-stir-fry": {
     "query": "chicken broccoli stir fry",
     "photo_id": null,
-    "file": null,
-    "photographer": null,
-    "photographer_url": null,
-    "pexels_url": null
+    "file": "data/meal-photos/house-chicken-stir-fry.jpg",
+    "photographer": "Jonathan Borba",
+    "photographer_url": "https://www.pexels.com/@jonathanborba",
+    "pexels_url": "https://www.pexels.com/photo/colorful-asian-stir-fry-with-vegetables-and-noodles-29145757/",
+    "downloaded_id": 29145757,
+    "alt": "Delicious Asian stir fry noodles with vibrant vegetables in a decorative bowl on a rustic surface."
   }
 }
