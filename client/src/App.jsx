@@ -107,7 +107,7 @@ export default function App() {
     if (!run?.items) return [];
     return run.items
       .filter((it) => selections[it.key]?.card)
-      .map((it) => ({ item: it, card: selections[it.key].card, qty: selections[it.key].qty ?? it.pack_count }));
+      .map((it) => ({ item: it, card: selections[it.key].card, qty: selections[it.key].qty ?? selections[it.key].card.suggested_qty ?? it.pack_count }));
   }, [run?.items, selections]);
 
   // Rebuild the cart link whenever the selection or quantities change.
@@ -147,7 +147,7 @@ export default function App() {
     try {
       const r = await postJson("/api/find-item", {
         ...prefs,
-        item: { key, name: item.name, search_query: item.search_query, kind: item.kind },
+        item: { key, name: item.name, search_query: item.search_query, kind: item.kind, quantity_text: item.quantity_text, need_ml: item.need_ml, need_volume: item.need_volume },
         query: query || prev?.search_query || item.search_query,
         excludeIds: sameSearch ? prev?.seen || [] : [],
       });
