@@ -34,6 +34,17 @@ const MAX_LISTING_PAGES = 200;
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const USER_AGENT = "CleanCartRecipeImporter/1.0 (one-time import of public-domain USDA recipes; polite crawl)";
 
+/** "fetch failed" hides the real reason; dig out the network error code and message. */
+function describeError(e) {
+  const parts = [e.message];
+  for (let c = e.cause, depth = 0; c && depth < 4; c = c.cause, depth++) {
+    const bits = [c.code, c.errno && c.errno !== c.code ? c.errno : null, c.syscall, c.hostname || c.host, c.message].filter(Boolean);
+    if (bits.length) parts.push(bits.join(" "));
+    if (Array.isArray(c.errors)) for (const sub of c.errors) parts.push([sub.code, sub.address, sub.message].filter(Boolean).join(" "));
+  }
+  return [...new Set(parts)].join(" | ");
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let robots;
 let delayMs;
@@ -48,7 +59,8 @@ async function politeFetch(url, { binary = false } = {}) {
   if (wait > 0) await sleep(wait);
   for (let attempt = 1; ; attempt++) {
     lastRequest = Date.now();
-    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: binary ? "image/*" : "text/html,application/xml" }, redirect: "follow" });
+    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: binary ? "image/*" : "text/html,application/xml" }, redirect: "follow", signal: AbortSignal.timeout(60000) })
+      .catch((e) => { throw new Error(describeError(e)); });
     if ((res.status === 429 || res.status >= 500) && attempt < 4) {
       const retryAfter = Number(res.headers.get("retry-after")) || 30 * attempt;
       console.warn(`  ${res.status} from ${u.pathname}, waiting ${retryAfter}s`);
@@ -62,8 +74,11 @@ async function politeFetch(url, { binary = false } = {}) {
 }
 
 async function loadRobots() {
-  const res = await fetch(`${BASE}/robots.txt`, { headers: { "User-Agent": USER_AGENT } }).catch((e) => ({ error: e }));
-  if (res.error) throw new Error(`Could not read ${BASE}/robots.txt (${res.error.message}). Stopping to be safe.`);
+  const res = await fetch(`${BASE}/robots.txt`, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(30000) }).catch((e) => ({ error: e }));
+  if (res.error) {
+    throw new Error(`Could not read ${BASE}/robots.txt. Stopping to be safe.\n  Reason: ${describeError(res.error)}\n` +
+      `  To try another MyPlate address, add for example: --base https://myplate-prod.azureedge.us`);
+  }
   if (res.status === 404) return parseRobots("");
   if (!res.ok) throw new Error(`robots.txt returned HTTP ${res.status}. Stopping to be safe.`);
   return parseRobots(await res.text(), "CleanCartRecipeImporter");
