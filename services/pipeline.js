@@ -1,0 +1,141 @@
+// The build-list pipeline: parse -> search -> vet -> rank, streamed per item.
+// Retailer-neutral: everything store-specific lives behind retailers/.
+import pLimit from "p-limit";
+import { config, demoMode } from "./config.js";
+import { parseList } from "./listParser.js";
+import { searchProducts } from "./retailerService.js";
+import { vetCandidates } from "./ingredientVetter.js";
+import { banReasons, sanitizeBans } from "./banList.js";
+import { dietConflicts, ALLERGENS, DIETS } from "./dietFilters.js";
+import { evaluateHealth, sanitizeConditions } from "./healthProfiles.js";
+import { getRetailer, DEFAULT_RETAILER } from "../retailers/index.js";
+
+const pickKeys = (arr, allowed) => (Array.isArray(arr) ? arr.filter((k) => allowed.some((a) => a.key === k)) : []);
+
+export function validateBuildRequest(b = {}) {
+  const rawInput = String(b.rawInput || "").trim();
+  if (!rawInput) return { error: "Please enter some meals or grocery items." };
+  if (rawInput.length > 4000) return { error: "That list is too long. Please keep it under 4,000 characters." };
+  let retailer;
+  try { retailer = getRetailer(b.retailer || DEFAULT_RETAILER).id; } catch (e) { return { error: e.message }; }
+  const storeId = /^\d{1,8}$/.test(String(b.storeId || "")) ? String(b.storeId) : undefined;
+  const budget = Math.max(0, Math.min(100, Number.isFinite(Number(b.budget)) ? Number(b.budget) : 70));
+  return {
+    value: {
+      rawInput, retailer, storeId, budget,
+      bans: sanitizeBans(b.bans),
+      avoidAllergens: pickKeys(b.allergens, ALLERGENS),
+      diets: pickKeys(b.diets, DIETS),
+      conditions: sanitizeConditions(b.conditions),
+    },
+  };
+}
+
+const RECENT_REFORMULATION_DAYS = 90;
+
+function toCard(candidate, vetted, health, prefs) {
+  const reformulatedRecently = vetted?.reformulated_at &&
+    Date.now() - new Date(vetted.reformulated_at).getTime() < RECENT_REFORMULATION_DAYS * 864e5;
+  const base = vetted?.health_score ?? null;
+  return {
+    retailer: candidate.retailer,
+    item_id: candidate.item_id,
+    title: candidate.title,
+    brand: vetted?.brand ?? null,
+    price: candidate.price,
+    price_per_unit: candidate.price_per_unit,
+    thumbnail: candidate.thumbnail,
+    url: candidate.url,
+    vetting_status: vetted ? vetted.vetting_status : "whole_food",
+    ingredients_text: vetted?.ingredients_text ?? null,
+    ingredients_source: vetted?.ingredients_source ?? null,
+    health_score: base,
+    personal_score: base == null ? null : Math.max(1, Math.min(10, base - health.penalty)),
+    win_reason: vetted?.win_reason ?? null,
+    reformulated_note: reformulatedRecently ? vetted.reformulated_note : null,
+    health_notes: health.reasons.filter((r) => r.effect !== "exclude"),
+    nutrition: vetted?.nutrition ?? null,
+    allergens: vetted?.allergens ?? [],
+    demo: Boolean(candidate.demo),
+    _rejections: [
+      ...banReasons(vetted?.detected_additives, prefs.bans).map((a) => `Contains ${a}`),
+      ...(vetted ? dietConflicts(vetted, prefs) : []),
+      ...health.excluded,
+    ],
+  };
+}
+
+/** Sort key mixing health and price. budget 100 = cleanest, 0 = cheapest. */
+function rank(cards, budget) {
+  const prices = cards.map((c) => c.price).filter((p) => typeof p === "number" && p > 0);
+  const min = prices.length ? Math.min(...prices) : null;
+  const w = budget / 100;
+  const value = (c) => {
+    const cheap = min && typeof c.price === "number" && c.price > 0 ? min / c.price : 0.5; // 1 = cheapest
+    const health = (c.personal_score ?? 7) / 10; // whole foods have no label score
+    const penalties = c.health_notes.filter((n) => n.effect === "penalty").length;
+    return w * health + (1 - w) * cheap - (c.personal_score == null ? penalties * 0.1 : 0);
+  };
+  const tier = (c) => (c.vetting_status === "unverified" ? 1 : 0); // unverified always ranks last
+  return [...cards].sort((a, b) => tier(a) - tier(b) || value(b) - value(a));
+}
+
+async function processItem(item, prefs, send, isClosed) {
+  const base = { type: "item_result", key: item.key };
+  const results = await searchProducts(prefs.retailer, item.search_query, prefs.storeId);
+  if (!results.length) return send({ ...base, status: "no_results", pick: null, backups: [], rejected: [] });
+
+  const accepted = [];
+  const rejected = [];
+  // Vet the top candidates first; look further only if none of them pass.
+  for (let start = 0; start < results.length && accepted.length === 0; start += config.candidatesToVet) {
+    if (isClosed()) return;
+    const batch = results.slice(start, start + config.candidatesToVet);
+    const vetted = item.kind === "packaged" ? await vetCandidates(prefs.retailer, batch, { storeId: prefs.storeId }) : new Map();
+    for (const c of batch) {
+      const v = vetted.get(c.item_id);
+      const health = evaluateHealth({ ...(v || {}), title: c.title }, prefs.conditions);
+      const card = toCard(c, v, health, prefs);
+      const { _rejections, ...clean } = card;
+      if (_rejections.length) rejected.push({ title: c.title, url: c.url, reasons: _rejections });
+      else accepted.push(clean);
+    }
+    if (item.kind !== "packaged") break;
+    if (start + config.candidatesToVet >= config.candidatesToVet * 2) break; // at most 2 rounds per item
+  }
+
+  const ranked = rank(accepted, prefs.budget);
+  send({
+    ...base,
+    status: ranked.length ? "ok" : "no_clean_match",
+    pick: ranked[0] || null,
+    backups: ranked.slice(1, 3),
+    rejected: rejected.slice(0, 4),
+  });
+}
+
+export async function runPipeline(prefs, send, isClosed = () => false) {
+  const started = Date.now();
+  const retailer = getRetailer(prefs.retailer);
+  send({ type: "meta", retailer: { id: retailer.id, name: retailer.name }, storeId: prefs.storeId || null, demoMode: demoMode() });
+
+  const parsed = await parseList(prefs.rawInput, { diet: prefs.diets });
+  const items = parsed.items.map((it, i) => ({ ...it, key: `i${i}` }));
+  send({ type: "items", parser: parsed.parser, pantry_staples_assumed: parsed.pantry_staples_assumed, items });
+
+  const limit = pLimit(config.itemConcurrency);
+  await Promise.all(
+    items.map((item) =>
+      limit(async () => {
+        if (isClosed()) return;
+        try {
+          await processItem(item, prefs, send, isClosed);
+        } catch (err) {
+          console.error(`[pipeline] ${item.name}:`, err.message);
+          send({ type: "item_result", key: item.key, status: "error", error: "Could not check this item.", pick: null, backups: [], rejected: [] });
+        }
+      })
+    )
+  );
+  send({ type: "done", elapsed_ms: Date.now() - started });
+}
