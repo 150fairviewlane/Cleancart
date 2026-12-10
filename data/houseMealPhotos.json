@@ -333,11 +333,11 @@
     "query": "vegetable beef soup",
     "photo_id": 30635686,
     "file": "data/meal-photos/house-vegetable-beef-soup.jpg",
-    "photographer": "SAMY PHOTOGRAPHY",
-    "photographer_url": "https://www.pexels.com/@samy-photography-2157582079",
-    "pexels_url": "https://www.pexels.com/photo/traditional-mexican-beef-stew-in-a-bowl-34822475/",
-    "downloaded_id": 34822475,
-    "alt": "Delicious Mexican beef stew with potatoes and herbs, perfect for a comforting meal."
+    "photographer": "IARA MELO",
+    "photographer_url": "https://www.pexels.com/@iara-melo-558346607",
+    "pexels_url": "https://www.pexels.com/photo/savory-brazilian-beef-stew-with-potatoes-30635686/",
+    "downloaded_id": 30635686,
+    "alt": "Delicious Brazilian beef stew with potatoes and green onions served in a bowl."
   },
   "house-split-pea-soup": {
     "query": "split pea soup",
