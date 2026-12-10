@@ -57,21 +57,69 @@ export async function getProductDetails({ item_id, product_ref }, { storeId }) {
   };
 }
 
+const STORE_LINK = /walmart\.com\/store\/(\d{1,6})(?:-([a-z0-9-]+))?/i;
+
+/** "cleveland-ga" -> "Cleveland, GA" */
+function slugToPlace(slug = "") {
+  const parts = slug.split("-").filter(Boolean);
+  if (parts.length < 2) return "";
+  const state = parts.pop().toUpperCase();
+  return `${parts.map((w) => w[0].toUpperCase() + w.slice(1)).join(" ")}, ${state}`;
+}
+
+/** Stores from a SerpApi Google Maps response (a list, or a single place). */
+export function storesFromMaps(data) {
+  const places = [...(data?.local_results || []), ...(data?.place_results ? [data.place_results] : [])];
+  return places
+    .filter((r) => /walmart/i.test(r.title || ""))
+    .map((r) => {
+      const m = STORE_LINK.exec([r.website, r.links?.website, r.link].filter(Boolean).join(" "));
+      return m && { store_id: m[1], name: r.title || "Walmart", address: r.address || slugToPlace(m[2]) };
+    })
+    .filter(Boolean);
+}
+
+/** Stores from a SerpApi Google web search for walmart.com/store pages. */
+export function storesFromWeb(data) {
+  return (data?.organic_results || [])
+    .map((r) => {
+      const m = STORE_LINK.exec(r.link || "");
+      if (!m) return null;
+      const place = slugToPlace(m[2]);
+      return { store_id: m[1], name: place ? `Walmart (${place})` : r.title || "Walmart", address: place };
+    })
+    .filter(Boolean);
+}
+
+const dedupe = (stores) => {
+  const seen = new Set();
+  return stores.filter((s) => !seen.has(s.store_id) && seen.add(s.store_id));
+};
+
 /**
- * SerpApi's Walmart engine filters by store_id, not ZIP. We find nearby stores
- * through Google Maps results and read the store number from each listing's
- * walmart.com/store/{id} link.
+ * SerpApi's Walmart engine filters by store_id, not ZIP, so we turn a ZIP into
+ * nearby store numbers. First Google Maps (store number read from each
+ * listing's walmart.com/store/{id} link). Rural ZIPs often have one store, and
+ * Google Maps then answers with a single place, or a listing without that link,
+ * so we fall back to a Google search for walmart.com/store pages near the ZIP.
  */
 export async function findStores(zipCode) {
-  const data = await serpLimit(() =>
-    fetchJson(serpUrl({ engine: "google_maps", type: "search", q: `Walmart Supercenter near ${zipCode}` }))
-  );
-  const seen = new Set();
-  return (data.local_results || [])
-    .map((r) => {
-      const m = /walmart\.com\/store\/(\d+)/i.exec(r.website || "");
-      return m && { store_id: m[1], name: r.title, address: r.address || "" };
-    })
-    .filter((s) => s && !seen.has(s.store_id) && seen.add(s.store_id))
-    .slice(0, 5);
+  let stores = [];
+  try {
+    const maps = await serpLimit(() =>
+      fetchJson(serpUrl({ engine: "google_maps", type: "search", q: `Walmart ${zipCode}` }))
+    );
+    stores = storesFromMaps(maps);
+  } catch (err) {
+    console.warn(`[walmart] maps store lookup for ${zipCode} failed: ${err.message}`);
+  }
+  if (stores.length < 2) {
+    const web = await serpLimit(() =>
+      fetchJson(serpUrl({ engine: "google", q: `Walmart Supercenter ${zipCode} site:walmart.com/store`, gl: "us", hl: "en", num: 10 }))
+    );
+    stores = [...stores, ...storesFromWeb(web)];
+  }
+  stores = dedupe(stores).slice(0, 5);
+  if (!stores.length) console.warn(`[walmart] no stores found for ZIP ${zipCode}`);
+  return stores;
 }
