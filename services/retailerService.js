@@ -47,7 +47,7 @@ export async function findStores(retailerId, zipCode) {
   );
   if (hit.rows[0]) return hit.rows[0].stores;
   const stores = await retailer.findStores(zipCode);
-  if (!demoMode()) {
+  if (!demoMode() && stores.length) { // never cache "no stores", so a retry can find them
     await query(
       `INSERT INTO store_lookup_cache (retailer, zip_code, stores, fetched_at) VALUES ($1, $2, $3, NOW())
        ON CONFLICT (retailer, zip_code) DO UPDATE SET stores = EXCLUDED.stores, fetched_at = NOW()`,
