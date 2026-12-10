@@ -13,6 +13,7 @@ import { expireProduct } from "./services/ingredientVetter.js";
 import { BAN_CATEGORIES, DEFAULT_BANS } from "./services/banList.js";
 import { DIETS, ALLERGENS } from "./services/dietFilters.js";
 import { listMeals, getMealImage, seedHouseMeals } from "./services/mealStore.js";
+import { syncHouseMealPhotos } from "./services/houseMealPhotos.js";
 import { MEAL_CATEGORIES, TAG_LABELS, mealFit } from "./services/mealCatalog.js";
 import { sanitizeConditions } from "./services/healthProfiles.js";
 
@@ -144,6 +145,7 @@ if (existsSync(dist)) {
 const port = Number(process.env.PORT) || 3000;
 await initDb();
 await seedHouseMeals().then((n) => console.log(`[meals] ${n} house meals seeded`), (e) => console.error("[meals] seed failed:", e.message));
+await syncHouseMealPhotos().then((n) => n && console.log(`[meals] ${n} house meal photos loaded`), (e) => console.error("[meals] photo sync failed:", e.message));
 app.listen(port, "0.0.0.0", () => {
   console.log(`CleanCart API on :${port}${demoMode() ? " (demo mode: SERPAPI_KEY not set)" : ""}`);
 });

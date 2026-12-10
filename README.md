@@ -94,8 +94,12 @@ for anything not in the picker, and same-named items from both are merged.
   allergens, diet flags, tags and the source credit. Photos are stored in `meal_images` (in the database,
   because Replit deployments don't keep files written at runtime) and served from `/api/meals/:slug/image`.
 - **House staples**: `data/houseMeals.js` has 32 American staples (chicken parm, beef stew, meatloaf, tacos…).
-  They're re-seeded on every start and show a "Photo coming soon" tile until a photo is added:
-  `npm run meal:image -- house-chicken-parmesan ./chicken-parm.jpg --credit "CleanCart"`
+  They're re-seeded on every start.
+- **House staple photos** come from Pexels and are committed in `data/meal-photos/`, with the photographer
+  credit and Pexels link in `data/houseMealPhotos.json`. The server loads them into `meal_images` on start,
+  and each card shows the credit. The "Fetch Pexels meal photos" GitHub Action downloads them (needs a
+  `PEXELS_API_KEY` repository secret). To swap one, set its `photo_id` to the number at the end of a
+  pexels.com/photo/… URL and push; or run `PEXELS_API_KEY=... node scripts/fetchPexelsPhotos.js` locally.
 - **USDA MyPlate Kitchen import** (one-time): `npm run import:myplate -- --dry-run --limit 20` to preview,
   then `npm run import:myplate` against the production `DATABASE_URL`. It reads robots.txt first and stops if
   it can't, waits at least 6 seconds between requests, and imports only recipes whose "Source:" is a federal

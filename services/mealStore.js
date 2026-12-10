@@ -72,7 +72,8 @@ export async function seedHouseMeals() {
 
 const LIST_COLUMNS = `slug, origin, title, category, description, servings, serving_size_g, ingredients, nutrition,
   allergens, diet_flags, tags, source_name, source_url, credit, has_image, image_credit,
-  (SELECT sha256 FROM meal_images i WHERE i.slug = meals.slug) AS image_sha`;
+  (SELECT sha256 FROM meal_images i WHERE i.slug = meals.slug) AS image_sha,
+  (SELECT original_url FROM meal_images i WHERE i.slug = meals.slug) AS image_source_url`;
 
 const toPublic = (r) => ({
   ...r,

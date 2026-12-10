@@ -40,6 +40,12 @@ function MealCard({ meal, category, fit, selected, servings, onToggle, onServing
         {meal.origin === "myplate" && (
           <span className="absolute bottom-1 left-1 rounded bg-white/85 px-1.5 py-0.5 text-[10px] text-stone-600">USDA MyPlate Kitchen</span>
         )}
+        {meal.origin === "house" && meal.image_url && meal.image_credit && (
+          <a href={meal.image_source_url || "https://www.pexels.com"} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
+            className="absolute bottom-1 right-1 max-w-[85%] truncate rounded bg-black/35 px-1.5 py-0.5 text-[9px] text-white/90 hover:bg-black/55">
+            {meal.image_credit.replace(/^Photo: /, "📷 ")}
+          </a>
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-2">
         <p className="text-sm font-semibold leading-tight">{meal.title}</p>
