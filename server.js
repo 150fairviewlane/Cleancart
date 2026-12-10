@@ -9,6 +9,7 @@ import { findStores } from "./services/retailerService.js";
 import { getRetailer, listRetailers, DEFAULT_RETAILER } from "./retailers/index.js";
 import { healthConditionOptions } from "./services/healthProfiles.js";
 import { runPipeline, validateBuildRequest } from "./services/pipeline.js";
+import { findItemRouter } from "./routes/findItem.js";
 import { expireProduct } from "./services/ingredientVetter.js";
 import { BAN_CATEGORIES, DEFAULT_BANS } from "./services/banList.js";
 import { DIETS, ALLERGENS } from "./services/dietFilters.js";
@@ -116,6 +117,8 @@ app.get("/api/meals/:slug/image", async (req, res) => {
   if (req.headers["if-none-match"] === etag) return res.status(304).end();
   res.type(img.content_type).send(img.bytes);
 });
+
+app.use(findItemRouter);
 
 app.post("/api/cart-link", lightLimiter, (req, res) => {
   let retailer;

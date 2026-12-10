@@ -6,6 +6,9 @@ import ResultsView from "./components/ResultsView.jsx";
 import CartBar from "./components/CartBar.jsx";
 import Disclaimer from "./components/Disclaimer.jsx";
 
+// Every product id shown for an item, so "Find another" never repeats one.
+const shownIds = (r) => [r.pick, ...(r.backups || []), ...(r.alternatives || [])].filter(Boolean).map((c) => c.item_id);
+
 export default function App() {
   const [options, setOptions] = useState(null);
   const [prefs, setPrefs] = useLocalStorage("cleancart.prefs", {
@@ -14,6 +17,8 @@ export default function App() {
   });
   const [run, setRun] = useState(null); // { items, results, meta, done, error }
   const [selections, setSelections] = useState({}); // key -> { card, qty }
+  const [skipped, setSkipped] = useState({}); // key -> true when the user skips an item
+  const [finding, setFinding] = useState({}); // key -> true while "Find another" runs
   const [cart, setCart] = useState(null);
   const abortRef = useRef(null);
   const [catalog, setCatalog] = useState(null); // { categories, meals }
@@ -44,6 +49,7 @@ export default function App() {
     const controller = new AbortController();
     abortRef.current = controller;
     setSelections({});
+    setSkipped({});
     setCart(null);
     setRun({ items: [], results: {}, meta: null, done: false, error: null, started: Date.now() });
     try {
@@ -51,7 +57,7 @@ export default function App() {
         if (ev.type === "meta") setRun((r) => ({ ...r, meta: ev }));
         if (ev.type === "items") setRun((r) => ({ ...r, items: ev.items, pantry: ev.pantry_staples_assumed, parser: ev.parser, meals: ev.meals || [] }));
         if (ev.type === "item_result") {
-          setRun((r) => ({ ...r, results: { ...r.results, [ev.key]: ev } }));
+          setRun((r) => ({ ...r, results: { ...r.results, [ev.key]: { ...ev, seen: shownIds(ev) } } }));
           if (ev.pick) setSelections((s) => ({ ...s, [ev.key]: { card: ev.pick, qty: null } }));
         }
         if (ev.type === "error") setRun((r) => ({ ...r, error: ev.error }));
@@ -83,9 +89,50 @@ export default function App() {
     return () => clearTimeout(t);
   }, [cartItems, prefs.storeId]);
 
-  const choose = (key, card) => setSelections((s) => ({ ...s, [key]: { ...s[key], card } }));
+  const choose = (key, card) => {
+    setSelections((s) => ({ ...s, [key]: { ...s[key], card } }));
+    setSkipped((s) => ({ ...s, [key]: false }));
+  };
   const setQty = (key, qty) => setSelections((s) => ({ ...s, [key]: { ...s[key], qty: Math.max(1, Math.min(24, qty)) } }));
-  const remove = (key) => setSelections((s) => { const n = { ...s }; delete n[key]; return n; });
+  const skip = (key) => {
+    setSelections((s) => { const n = { ...s }; delete n[key]; return n; });
+    setSkipped((s) => ({ ...s, [key]: true }));
+  };
+  const unskip = (key) => {
+    setSkipped((s) => ({ ...s, [key]: false }));
+    const r = run?.results?.[key];
+    if (r?.pick) choose(key, r.pick);
+  };
+
+  // "Find another": same search skipping what was already shown, or a new phrase.
+  async function findAnother(key, query) {
+    const item = run.items.find((i) => i.key === key);
+    const prev = run.results[key];
+    const sameSearch = !query || query.trim().toLowerCase() === (prev?.search_query || item.search_query || "").toLowerCase();
+    setFinding((f) => ({ ...f, [key]: true }));
+    try {
+      const r = await postJson("/api/find-item", {
+        ...prefs,
+        item: { key, name: item.name, search_query: item.search_query, kind: item.kind },
+        query: query || prev?.search_query || item.search_query,
+        excludeIds: sameSearch ? prev?.seen || [] : [],
+      });
+      const seen = [...new Set([...(sameSearch ? prev?.seen || [] : []), ...shownIds(r)])];
+      setRun((run) => ({ ...run, results: { ...run.results, [key]: { ...r, seen } } }));
+      // Keep the current choice in the cart; new results show up as swap options.
+      if (r.pick && !selections[key]?.card) choose(key, r.pick);
+    } catch (e) {
+      setRun((run) => ({ ...run, results: { ...run.results, [key]: { ...run.results[key], find_error: e.message } } }));
+    } finally {
+      setFinding((f) => ({ ...f, [key]: false }));
+    }
+  }
+
+  // Items still needed: not in the cart and not skipped.
+  const missing = useMemo(
+    () => (run?.items || []).filter((it) => run.results?.[it.key] && !selections[it.key]?.card && !skipped[it.key]),
+    [run, selections, skipped]
+  );
 
   return (
     <div className="min-h-screen pb-36">
@@ -104,11 +151,12 @@ export default function App() {
       <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[380px_1fr]">
         <InputPanel options={options} prefs={prefs} setPrefs={setPrefs} onBuild={buildList} busy={run && !run.done && !run.error}
           catalog={catalog} fit={fit} />
-        <ResultsView run={run} selections={selections} onChoose={choose} onQty={setQty} onRemove={remove} />
+        <ResultsView run={run} selections={selections} skipped={skipped} finding={finding}
+          onChoose={choose} onQty={setQty} onSkip={skip} onUnskip={unskip} onFind={findAnother} />
       </main>
 
       <Disclaimer />
-      <CartBar cart={cart} cartItems={cartItems} retailerName={run?.meta?.retailer?.name || "Walmart"} />
+      <CartBar cart={cart} cartItems={cartItems} missing={missing} retailerName={run?.meta?.retailer?.name || "Walmart"} />
     </div>
   );
 }

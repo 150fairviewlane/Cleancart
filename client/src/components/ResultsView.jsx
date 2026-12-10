@@ -1,6 +1,6 @@
 import ItemCard from "./ItemCard.jsx";
 
-export default function ResultsView({ run, selections, onChoose, onQty, onRemove }) {
+export default function ResultsView({ run, selections, skipped, finding, onChoose, onQty, onSkip, onUnskip, onFind }) {
   if (!run) {
     return (
       <section className="flex min-h-[300px] items-center justify-center rounded-2xl border-2 border-dashed border-stone-200 p-10 text-center text-stone-500">
@@ -54,7 +54,9 @@ export default function ResultsView({ run, selections, onChoose, onQty, onRemove
           <div className="space-y-3">
             {run.items.filter((i) => i.category === cat).map((item) => (
               <ItemCard key={item.key} item={item} result={run.results[item.key]} selection={selections[item.key]}
-                onChoose={(card) => onChoose(item.key, card)} onQty={(q) => onQty(item.key, q)} onRemove={() => onRemove(item.key)} />
+                skipped={Boolean(skipped[item.key])} finding={Boolean(finding[item.key])}
+                onChoose={(card) => onChoose(item.key, card)} onQty={(q) => onQty(item.key, q)}
+                onSkip={() => onSkip(item.key)} onUnskip={() => onUnskip(item.key)} onFind={(q) => onFind(item.key, q)} />
             ))}
           </div>
         </div>
