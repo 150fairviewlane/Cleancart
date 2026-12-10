@@ -38,6 +38,7 @@ const UNIT_ALIASES = [
   ["dash", /^dash(es)?$/i],
   ["dozen", /^dozens?$/i],
   ["piece", /^pieces?$/i],
+  ["ear", /^ears?$/i],
 ];
 
 /** Units you buy as whole store packages; the count scales directly into pack_count. */
@@ -56,18 +57,19 @@ const AISLE_RULES = [
   ["Frozen", /\bfrozen\b/],
   ["Canned & Jarred", /\b(canned|can of|tomato (sauce|paste)|crushed tomatoes|diced tomatoes|stewed tomatoes|broth|stock|marinara|pasta sauce|salsa|pickles?|olives|beans, canned|evaporated milk|coconut milk|pumpkin puree)\b/],
   ["Meat & Seafood", /\b(chicken|turkey|beef|steak|pork|ham|bacon|sausage|lamb|veal|ground meat|meatballs?|salmon|tuna|tilapia|cod|catfish|shrimp|fish|crab|scallops?|pollock|sirloin|chuck|brisket|ribs?|roast)\b/],
-  ["Dairy & Eggs", /\b(milk|cheese|cheddar|mozzarella|parmesan|ricotta|butter|yogurt|cream|sour cream|eggs?|egg whites?|half[- ]and[- ]half|cottage cheese)\b/],
-  ["Bakery & Bread", /\b(bread|buns?|rolls?|tortillas?|pita|bagels?|english muffins?|croutons?|bread ?crumbs|panko)\b/],
-  ["Pasta, Rice & Grains", /\b(pasta|spaghetti|penne|macaroni|elbow|noodles?|lasagna|linguine|fettuccine|rotini|rice|quinoa|couscous|barley|oats|oatmeal|grits|cornmeal|bulgur)\b/],
-  ["Condiments & Sauces", /\b(ketchup|mustard|mayonnaise|mayo|soy sauce|worcestershire|hot sauce|barbecue sauce|bbq sauce|vinegar|dressing|syrup|honey|jam|jelly|peanut butter|teriyaki|sriracha)\b/],
+  ["Pasta, Rice & Grains", /\b(pasta|spaghetti|penne|macaroni|elbow|noodles?|lasagna|ziti|shells?|egg noodles|linguine|fettuccine|rotini|rice|quinoa|couscous|barley|oats|oatmeal|grits|cornmeal|bulgur)\b/],
+  ["Dairy & Eggs", /\b(buttermilk|milk|cheese|cheddar|mozzarella|parmesan|ricotta|butter|yogurt|cream|sour cream|eggs?|egg whites?|half[- ]and[- ]half|cottage cheese)\b/],
+  ["Bakery & Bread", /\b(pizza dough|bread|buns?|rolls?|tortillas?|pita|bagels?|english muffins?|croutons?|bread ?crumbs|panko)\b/],
+  ["Breakfast & Cereal", /\b(granola|cereal|pancake mix)\b/],
+  ["Condiments & Sauces", /\b(wing sauce|enchilada sauce|pizza sauce|ketchup|mustard|mayonnaise|mayo|soy sauce|worcestershire|hot sauce|barbecue sauce|bbq sauce|vinegar|dressing|syrup|honey|jam|jelly|peanut butter|teriyaki|sriracha)\b/],
   ["Spices & Baking", /\b(ground (black |white )?pepper|black pepper|peppercorns?|flour|sugar|baking (soda|powder)|yeast|vanilla|cinnamon|paprika|cumin|chili powder|oregano|basil, dried|dried|thyme|garlic powder|onion powder|italian seasoning|seasoning|nutmeg|cornstarch|bay leaf|bay leaves|cocoa|spice|rosemary|sage|parsley flakes|red pepper flakes|cayenne)\b/],
-  ["Produce", /\b(apples?|bananas?|berries|strawberries|blueberries|grapes|lemons?|limes?|oranges?|peaches|pears?|avocados?|tomato(es)?|potato(es)?|sweet potato(es)?|onions?|garlic|carrots?|celery|peppers?|bell peppers?|jalape[nñ]os?|lettuce|romaine|spinach|kale|cabbage|broccoli|cauliflower|zucchini|squash|cucumbers?|mushrooms?|green beans|corn|peas|asparagus|cilantro|parsley|basil|scallions?|green onions?|ginger|herbs?|fruit|vegetables?)\b/],
+  ["Produce", /\b(apples?|bananas?|berries|strawberries|blueberries|grapes|lemons?|limes?|oranges?|peaches|pears?|avocados?|tomato(es)?|potato(es)?|sweet potato(es)?|onions?|garlic|carrots?|celery|peppers?|bell peppers?|jalape[nñ]os?|lettuce|romaine|spinach|kale|cabbage|coleslaw mix|eggplants?|broccoli|cauliflower|zucchini|squash|cucumbers?|mushrooms?|green beans|corn|peas|asparagus|cilantro|parsley|basil|scallions?|green onions?|ginger|herbs?|fruit|vegetables?)\b/],
   ["Pantry", /\b(beans|lentils|chickpeas|peanuts|almonds|walnuts|pecans|nuts|seeds|raisins|crackers|cereal|chips)\b/],
   ["Beverages", /\b(juice|coffee|tea|soda|sparkling water)\b/],
 ];
 
 /** Fresh single-ingredient foods with no label to check (mirrors the Claude parser's whole_food). */
-const WHOLE_FOOD = /^(?!.*\b(canned|frozen|dried|juice|sauce|powder|paste|broth|stock|sausage|bacon|ham|deli|smoked|breaded|seasoned|marinated|nuggets|patties)\b).*\b(apples?|bananas?|berries|strawberries|blueberries|grapes|lemons?|limes?|oranges?|peaches|pears?|avocados?|tomato(es)?|potato(es)?|onions?|garlic|carrots?|celery|peppers?|jalape[nñ]os?|lettuce|romaine|spinach|kale|cabbage|broccoli|cauliflower|zucchini|squash|cucumbers?|mushrooms?|green beans|asparagus|cilantro|parsley|basil|scallions?|green onions?|ginger|chicken|turkey|beef|steak|pork|lamb|salmon|tilapia|cod|catfish|shrimp|fish|eggs?|sirloin|chuck|brisket)\b/;
+const WHOLE_FOOD = /^(?!.*\b(canned|frozen|dried|juice|sauce|powder|paste|broth|stock|sausage|bacon|ham|deli|smoked|breaded|seasoned|marinated|nuggets|patties)\b).*\b(apples?|bananas?|berries|strawberries|blueberries|grapes|lemons?|limes?|oranges?|peaches|pears?|avocados?|tomato(es)?|potato(es)?|onions?|garlic|carrots?|celery|peppers?|jalape[nñ]os?|lettuce|romaine|spinach|kale|cabbage|broccoli|cauliflower|zucchini|squash|eggplants?|corn|cucumbers?|mushrooms?|green beans|asparagus|cilantro|parsley|basil|scallions?|green onions?|ginger|chicken|turkey|beef|steak|pork|lamb|salmon|tilapia|cod|catfish|shrimp|fish|eggs?|sirloin|chuck|brisket)\b/;
 
 function parseNumber(s) {
   s = s.trim();
