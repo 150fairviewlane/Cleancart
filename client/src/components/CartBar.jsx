@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { BottomBar, GhostButton, Icon } from "./ui.jsx";
+import { cartSaleSavings } from "../../../shared/savings.js";
 
 export default function CartBar({ cart, cartItems, missing = [], retailerName, busy }) {
   const [copied, setCopied] = useState(false);
   const total = cartItems.reduce((sum, c) => sum + (c.card.price || 0) * c.qty, 0);
+  const saved = cartSaleSavings(cartItems);
   const checklist = cartItems
     .map((c) => `[ ] ${c.qty} x ${c.card.title}${c.card.price != null ? ` ($${c.card.price.toFixed(2)})` : ""}\n    ${c.card.url}`)
     .join("\n");
@@ -26,6 +28,7 @@ export default function CartBar({ cart, cartItems, missing = [], retailerName, b
       <div className="min-w-0 basis-full pl-1 sm:basis-auto sm:flex-1">
         <p className="text-lg font-bold">
           {cartItems.length} {cartItems.length === 1 ? "item" : "items"} · about ${total.toFixed(2)}
+          {saved > 0 && <span className="ml-2 rounded-full bg-sun px-2 py-0.5 text-sm text-ink">You save ${saved.toFixed(2)}</span>}
         </p>
         {missing.length > 0 ? (
           <p className="truncate text-sm text-[#F5C98A]">{missing.length} {missing.length === 1 ? "item needs" : "items need"} a choice: {missing.map((m) => m.name).join(", ")}</p>

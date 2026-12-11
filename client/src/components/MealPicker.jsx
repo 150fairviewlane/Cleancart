@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Icon, Stepper } from "./ui.jsx";
+import { sharedIngredients } from "../../../shared/savings.js";
 
 const MYPLATE_URL = "https://www.myplate.gov/myplate-kitchen";
 
@@ -16,7 +17,7 @@ export function MealPhoto({ meal, category, className = "", compact = false }) {
   );
 }
 
-function MealCard({ meal, category, fit, selected, servings, onToggle, onServings }) {
+function MealCard({ meal, category, fit, selected, servings, shared = 0, onToggle, onServings }) {
   const blocked = fit?.conflicts?.length > 0;
   return (
     <div className={`group relative flex flex-col overflow-hidden rounded-[20px] bg-white transition ${
@@ -48,6 +49,11 @@ function MealCard({ meal, category, fit, selected, servings, onToggle, onServing
             {fit.good.map((g) => <span key={g} className="rounded-full bg-leaf-soft px-2.5 py-1 text-xs font-semibold text-leaf-dark">{g}</span>)}
             {fit.warn.slice(0, 2).map((w) => <span key={w} className="rounded-full bg-clay-soft px-2.5 py-1 text-xs font-semibold text-clay">{w}</span>)}
           </div>
+        )}
+        {!selected && shared >= 2 && (
+          <p className="text-[13px] font-semibold text-leaf" title="Buying for meals that share ingredients means less waste and fewer extra items">
+            Shares {shared} ingredients with your picks
+          </p>
         )}
         {selected && <div className="mt-auto pt-1"><Stepper value={servings} onChange={onServings} size="sm" /></div>}
       </div>
@@ -81,6 +87,9 @@ export default function MealGrid({ catalog, fit, picks, setPicks, q }) {
     });
   }, [meals, q, cat, fitsOnly, fit, cats]);
 
+  // Meals that reuse what's already on the list cost less and waste less.
+  const pickedMeals = useMemo(() => meals.filter((m) => pickMap.has(m.slug)), [meals, pickMap]);
+
   const toggle = (slug) => setPicks((p) => (p.some((x) => x.slug === slug) ? p.filter((x) => x.slug !== slug) : [...p, { slug, servings: 4 }]));
   const setServings = (slug, servings) => setPicks((p) => p.map((x) => (x.slug === slug ? { ...x, servings } : x)));
 
@@ -112,7 +121,7 @@ export default function MealGrid({ catalog, fit, picks, setPicks, q }) {
       <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
         {shown.map((m) => (
           <MealCard key={m.slug} meal={m} category={cats.get(m.category)} fit={fit?.[m.slug]}
-            selected={pickMap.has(m.slug)} servings={pickMap.get(m.slug)?.servings || 4}
+            selected={pickMap.has(m.slug)} shared={pickedMeals.length ? sharedIngredients(m, pickedMeals) : 0} servings={pickMap.get(m.slug)?.servings || 4}
             onToggle={() => toggle(m.slug)} onServings={(s) => setServings(m.slug, s)} />
         ))}
       </div>

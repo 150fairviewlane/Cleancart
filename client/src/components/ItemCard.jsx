@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { postJson } from "../api.js";
 import { Icon } from "./ui.jsx";
+import { cheaperSwap, saleSavings } from "../../../shared/savings.js";
+
+const usd = (n) => `$${n.toFixed(2)}`;
+
+function SaleTag({ card, className = "" }) {
+  const save = saleSavings(card);
+  if (!save) return null;
+  return <span className={`rounded-full bg-sun px-2.5 py-1 text-[13px] font-bold text-ink ${className}`}>Sale · save {usd(save)}</span>;
+}
 
 function ScoreBadge({ card }) {
   if (card.vetting_status === "whole_food") return <span className="rounded-full bg-leaf-soft px-2.5 py-1 text-[13px] font-bold text-leaf-dark">Whole food</span>;
@@ -68,11 +77,14 @@ function Pick({ card, qty, onQty }) {
           <div className="flex flex-wrap items-center gap-1.5">
             <ScoreBadge card={card} />
             {card.reformulated_note && <span className="rounded-full bg-violet-100 px-2.5 py-1 text-[13px] font-semibold text-violet-800">Newly reformulated: {card.reformulated_note}</span>}
+            <SaleTag card={card} />
+            {card.store_brand && <span className="rounded-full bg-sand px-2.5 py-1 text-[13px] font-semibold text-ink">Store brand</span>}
             {card.demo && <span className="rounded-full bg-clay-soft px-2.5 py-1 text-xs font-semibold text-clay">Demo</span>}
           </div>
           <h3 className="text-[17px] leading-snug font-semibold">{card.title}</h3>
           <p className="text-[15px] text-muted">
-            <span className="text-lg font-bold text-ink">{card.price != null ? `$${card.price.toFixed(2)}` : "Price unavailable"}</span>
+            <span className="text-lg font-bold text-ink">{card.price != null ? usd(card.price) : "Price unavailable"}</span>
+            {saleSavings(card) > 0 && <s className="ml-1.5">{usd(card.was_price)}</s>}
             {card.price_per_unit && <span> · {card.price_per_unit}</span>}
           </p>
           {card.need_text && card.package_size && (
@@ -106,7 +118,9 @@ function OptionButton({ card, onChoose }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{card.title}</p>
         <p className="text-[13px] text-muted">
-          {card.price != null ? `$${card.price.toFixed(2)}` : ""}
+          {card.price != null ? usd(card.price) : ""}
+          {saleSavings(card) > 0 && <span className="font-semibold text-ink"> · sale, save {usd(saleSavings(card))}</span>}
+          {card.store_brand && " · store brand"}
           {card.vetting_status === "unverified" ? " · unverified" : card.personal_score != null ? ` · ${card.personal_score}/10` : ""}
         </p>
         {card.compromise && <p className="text-xs text-clay">{card.compromise}</p>}
@@ -168,8 +182,11 @@ export default function ItemCard({ item, result, selection, skipped, finding, on
   if (skipped) {
     return (
       <article className="flex items-center justify-between gap-3 rounded-[22px] border-2 border-dashed border-line-strong px-5 py-4">
-        <p className="text-[15px] text-muted"><span className="font-semibold text-ink capitalize">{item.name}</span> skipped. It's not in your cart or checklist.</p>
-        <button type="button" onClick={onUnskip} className="min-h-11 px-2 font-semibold text-leaf">Undo</button>
+        <p className="text-[15px] text-muted">
+          <span className="font-semibold text-ink capitalize">{item.name}</span>: you have this at home, so it's not in your cart.
+          {skipped === "pantry" && " We remembered it from last time."}
+        </p>
+        <button type="button" onClick={onUnskip} className="min-h-11 shrink-0 px-2 font-semibold text-leaf">Add to cart</button>
       </article>
     );
   }
@@ -182,6 +199,8 @@ export default function ItemCard({ item, result, selection, skipped, finding, on
   const relaxedOthers = others.filter((o) => o.compromise);
   const oos = result.out_of_stock || [];
   const noPick = !current;
+  const qty = current ? selection.qty ?? current.suggested_qty ?? item.pack_count : 1;
+  const swap = current && !current.compromise ? cheaperSwap(current, qty, options) : null;
   const shownClean = showMore ? cleanOthers : cleanOthers.slice(0, 2);
 
   return (
@@ -208,7 +227,20 @@ export default function ItemCard({ item, result, selection, skipped, finding, on
       {noPick && result.status === "ok" && <p className="text-[15px] text-muted">Not in your cart. Pick one of the options below.</p>}
       {result.find_error && <p className="text-sm text-red-700">{result.find_error}</p>}
 
-      {current && <Pick card={current} qty={selection.qty ?? current.suggested_qty ?? item.pack_count} onQty={onQty} />}
+      {current && <Pick card={current} qty={qty} onQty={onQty} />}
+      {swap && (
+        <button type="button" onClick={() => onChoose(swap.card)}
+          className="flex min-h-14 items-center gap-3 rounded-2xl bg-sun/25 p-3 text-left ring-1 ring-sun transition hover:bg-sun/40">
+          <Icon name="cart" className="h-5 w-5 shrink-0 text-ink" />
+          <span className="min-w-0 flex-1 text-[15px]">
+            <span className="font-bold">Save {usd(swap.save)}</span>
+            {swap.basis === "need" ? " and still cover the recipe: " : " for the same amount: "}
+            <span className="font-semibold">{swap.card.title}</span>
+            {swap.card.store_brand && " (store brand)"}
+          </span>
+          <span className="shrink-0 text-[13px] font-bold text-leaf">Swap</span>
+        </button>
+      )}
       {current?.compromise && <p className="text-[15px] text-clay">You chose a less strict option: {current.compromise}.</p>}
       {current && oos.length > 0 && result.status === "ok" && (
         <p className="text-[13px] text-muted">{oos.length} other {oos.length === 1 ? "match is" : "matches are"} out of stock at your store.</p>
@@ -239,7 +271,7 @@ export default function ItemCard({ item, result, selection, skipped, finding, on
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-4">
         <FindAnother result={result} item={item} finding={finding} onFind={onFind} />
-        <button type="button" onClick={onSkip} className="min-h-11 px-1 text-[15px] font-medium text-muted">Skip, I have it</button>
+        <button type="button" onClick={onSkip} className="min-h-11 px-1 text-[15px] font-medium text-muted">I have this at home</button>
         {(result.rejected?.length > 0 || oos.length > 0) && (
           <button type="button" onClick={() => setShowRejected(!showRejected)} className="min-h-11 px-1 text-sm text-muted underline underline-offset-4">
             {showRejected ? "Hide" : "Show"} what was left out
