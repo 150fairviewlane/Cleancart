@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getJson, postJson, streamBuildList } from "./api.js";
 import { useLocalStorage } from "./useLocalStorage.js";
+import { pantryKey } from "../../shared/savings.js";
 import MealsStep from "./components/MealsStep.jsx";
 import SetupStep from "./components/SetupStep.jsx";
 import ResultsView from "./components/ResultsView.jsx";
@@ -51,7 +52,10 @@ export default function App() {
   });
   const [run, setRun] = useState(null); // { items, results, meta, done, error }
   const [selections, setSelections] = useState({}); // key -> { card, qty }
-  const [skipped, setSkipped] = useState({}); // key -> true when the user skips an item
+  const [skipped, setSkipped] = useState({}); // key -> true when the user has it, "pantry" when remembered
+  // Items the user said they have at home. Kept in this browser, reused next time.
+  const [pantry, setPantry] = useLocalStorage("cleancart.pantry", []);
+  const pantryRef = useRef(new Set());
   const [finding, setFinding] = useState({}); // key -> true while "Find another" runs
   const [cart, setCart] = useState(null);
   const abortRef = useRef(null);
@@ -89,10 +93,16 @@ export default function App() {
     try {
       await streamBuildList(prefs, (ev) => {
         if (ev.type === "meta") setRun((r) => ({ ...r, meta: ev }));
-        if (ev.type === "items") setRun((r) => ({ ...r, items: ev.items, pantry: ev.pantry_staples_assumed, parser: ev.parser, meals: ev.meals || [] }));
+        if (ev.type === "items") {
+          setRun((r) => ({ ...r, items: ev.items, pantry: ev.pantry_staples_assumed, parser: ev.parser, meals: ev.meals || [] }));
+          const have = new Set(pantry);
+          const atHome = ev.items.filter((it) => have.has(pantryKey(it.name))).map((it) => it.key);
+          pantryRef.current = new Set(atHome);
+          setSkipped(Object.fromEntries(atHome.map((k) => [k, "pantry"])));
+        }
         if (ev.type === "item_result") {
           setRun((r) => ({ ...r, results: { ...r.results, [ev.key]: { ...ev, seen: shownIds(ev) } } }));
-          if (ev.pick) setSelections((s) => ({ ...s, [ev.key]: { card: ev.pick, qty: null } }));
+          if (ev.pick && !pantryRef.current.has(ev.key)) setSelections((s) => ({ ...s, [ev.key]: { card: ev.pick, qty: null } }));
         }
         if (ev.type === "error") setRun((r) => ({ ...r, error: ev.error }));
         if (ev.type === "done") setRun((r) => ({ ...r, done: true, elapsed: ev.elapsed_ms }));
@@ -128,11 +138,17 @@ export default function App() {
     setSkipped((s) => ({ ...s, [key]: false }));
   };
   const setQty = (key, qty) => setSelections((s) => ({ ...s, [key]: { ...s[key], qty: Math.max(1, Math.min(24, qty)) } }));
+  const itemName = (key) => run?.items?.find((i) => i.key === key)?.name;
   const skip = (key) => {
+    const k = pantryKey(itemName(key));
+    if (k) setPantry((p) => (p.includes(k) ? p : [...p, k].slice(-200)));
     setSelections((s) => { const n = { ...s }; delete n[key]; return n; });
     setSkipped((s) => ({ ...s, [key]: true }));
   };
   const unskip = (key) => {
+    const k = pantryKey(itemName(key));
+    setPantry((p) => p.filter((x) => x !== k));
+    pantryRef.current.delete(key);
     setSkipped((s) => ({ ...s, [key]: false }));
     const r = run?.results?.[key];
     if (r?.pick) choose(key, r.pick);
@@ -197,7 +213,12 @@ export default function App() {
         <>
           <ResultsView run={run} catalog={catalog} selections={selections} skipped={skipped} finding={finding}
             onChoose={choose} onQty={setQty} onSkip={skip} onUnskip={unskip} onFind={findAnother}
-            onRestart={() => setStep("meals")} />
+            onRestart={() => setStep("meals")}
+            pantry={(run?.items || []).filter((it) => skipped[it.key] === "pantry").map((it) => it.name)}
+            onClearPantry={() => {
+              const keys = (run?.items || []).filter((it) => skipped[it.key] === "pantry").map((it) => it.key);
+              keys.forEach((k) => unskip(k));
+            }} />
           <CartBar cart={cart} cartItems={cartItems} missing={missing} busy={busy} retailerName={run?.meta?.retailer?.name || "Walmart"} />
         </>
       )}

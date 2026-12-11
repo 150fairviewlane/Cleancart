@@ -8,6 +8,7 @@
  * @property {string|null} product_ref Optional second id the retailer needs for lookups
  * @property {string} title
  * @property {number|null} price
+ * @property {number|null} [was_price] Regular price when the item is on sale
  * @property {string|null} price_per_unit
  * @property {string|null} thumbnail
  * @property {string} url             Product page

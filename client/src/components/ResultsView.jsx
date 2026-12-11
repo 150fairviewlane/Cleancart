@@ -2,7 +2,7 @@ import { useState } from "react";
 import ItemCard from "./ItemCard.jsx";
 import { MealPhoto } from "./MealPicker.jsx";
 
-export default function ResultsView({ run, catalog, selections, skipped, finding, onChoose, onQty, onSkip, onUnskip, onFind, onRestart }) {
+export default function ResultsView({ run, catalog, selections, skipped, finding, onChoose, onQty, onSkip, onUnskip, onFind, onRestart, pantry = [], onClearPantry }) {
   const [filter, setFilter] = useState("all");
   if (!run) return null;
 
@@ -59,6 +59,13 @@ export default function ResultsView({ run, catalog, selections, skipped, finding
           </div>
         )}
 
+        {pantry.length > 0 && (
+          <p className="text-sm text-muted">
+            At home from last time: {pantry.join(", ")}.{" "}
+            <button type="button" onClick={onClearPantry} className="min-h-9 font-semibold text-leaf underline-offset-4 hover:underline">Forget these</button>
+          </p>
+        )}
+
         {total > 0 && (
           <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter items">
             {[["all", `All ${total}`], ...categories.map((c) => [c, `${c} · ${items.filter((i) => i.category === c).length}`])].map(([k, l]) => (
@@ -83,7 +90,7 @@ export default function ResultsView({ run, catalog, selections, skipped, finding
         <div className="grid items-start gap-5 md:grid-cols-2">
           {visible.map((item) => (
             <ItemCard key={item.key} item={item} result={run.results[item.key]} selection={selections[item.key]}
-              skipped={Boolean(skipped[item.key])} finding={Boolean(finding[item.key])}
+              skipped={skipped[item.key] || false} finding={Boolean(finding[item.key])}
               onChoose={(card) => onChoose(item.key, card)} onQty={(q) => onQty(item.key, q)}
               onSkip={() => onSkip(item.key)} onUnskip={() => onUnskip(item.key)} onFind={(q) => onFind(item.key, q)} />
           ))}

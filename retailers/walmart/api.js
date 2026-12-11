@@ -19,6 +19,8 @@ function mapSearchResult(r) {
     product_ref: r.product_id ?? null, // Walmart's product_id is faster for the product endpoint
     title: r.title ?? "",
     price: r.primary_offer?.offer_price ?? null,
+    // Higher "was" price when the item is on Rollback or sale.
+    was_price: r.primary_offer?.was_price ?? null,
     price_per_unit: r.price_per_unit ? `${r.price_per_unit.amount} / ${r.price_per_unit.unit}` : null,
     thumbnail: r.thumbnail ?? null,
     url: r.product_page_url || `https://www.walmart.com/ip/${r.us_item_id}`,

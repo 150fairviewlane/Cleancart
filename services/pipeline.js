@@ -13,6 +13,7 @@ import { parsePackageSize, needFromText, packsToCover, isLiquid } from "./quanti
 import { sortCandidates } from "./productMatch.js";
 import { getMealsBySlugs } from "./mealStore.js";
 import { expandMeals, mergeItemLists } from "./mealCatalog.js";
+import { isStoreBrand, saleSavings } from "../shared/savings.js";
 
 const MAX_PICKED_MEALS = 21;
 
@@ -70,6 +71,8 @@ function toCard(candidate, vetted, health, prefs) {
     title: candidate.title,
     brand: vetted?.brand ?? null,
     price: candidate.price,
+    was_price: saleSavings(candidate) > 0 ? candidate.was_price : null,
+    store_brand: isStoreBrand({ brand: vetted?.brand, title: candidate.title }),
     price_per_unit: candidate.price_per_unit,
     thumbnail: candidate.thumbnail,
     url: candidate.url,
@@ -122,6 +125,7 @@ export function sizeToNeed(cards, item, { reorder = true } = {}) {
     return {
       ...c,
       package_size: size?.text ?? null,
+      size_ml: size?.ml ?? null, // for "same amount for less" comparisons
       need_text: need ? item.quantity_text : null,
       suggested_qty: packs,
       cost_for_need: packs && typeof c.price === "number" ? Math.round(c.price * packs * 100) / 100 : null,
