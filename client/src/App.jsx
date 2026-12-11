@@ -147,7 +147,7 @@ export default function App() {
     try {
       const r = await postJson("/api/find-item", {
         ...prefs,
-        item: { key, name: item.name, search_query: item.search_query, kind: item.kind, quantity_text: item.quantity_text, need_ml: item.need_ml, need_volume: item.need_volume },
+        item: { key, name: item.name, search_query: item.search_query, kind: item.kind, category: item.category, quantity_text: item.quantity_text, need_ml: item.need_ml, need_volume: item.need_volume },
         query: query || prev?.search_query || item.search_query,
         excludeIds: sameSearch ? prev?.seen || [] : [],
       });
