@@ -10,6 +10,7 @@ import { dietConflicts, ALLERGENS, DIETS } from "./dietFilters.js";
 import { evaluateHealth, sanitizeConditions } from "./healthProfiles.js";
 import { getRetailer, DEFAULT_RETAILER } from "../retailers/index.js";
 import { parsePackageSize, needFromText, packsToCover, isLiquid } from "./quantities.js";
+import { sortCandidates } from "./productMatch.js";
 import { getMealsBySlugs } from "./mealStore.js";
 import { expandMeals, mergeItemLists } from "./mealCatalog.js";
 
@@ -105,7 +106,7 @@ function rank(cards, budget) {
   return [...cards].sort((a, b) => tier(a) - tier(b) || value(b) - value(a));
 }
 
-const MAX_VETTING_ROUNDS = 2;
+const MAX_VETTING_ROUNDS = 3;
 
 /**
  * Buy what the recipe needs. Labels each card with its package size and how
@@ -149,6 +150,7 @@ export function validateFindRequest(b = {}) {
     name: clean(it.name, 120),
     search_query: clean(it.search_query, 120),
     kind: KINDS.has(it.kind) ? it.kind : "packaged",
+    category: clean(it.category, 40),
     quantity_text: clean(it.quantity_text, 120),
     need_ml: Number.isFinite(Number(it.need_ml)) && Number(it.need_ml) > 0 ? Number(it.need_ml) : null,
     need_volume: it.need_volume !== false,
@@ -185,13 +187,22 @@ export async function evaluateItem(item, prefs, { query, excludeIds = [], isClos
   if (!results.length) return { ...base, ...empty, status: "no_results" };
   if (!inStock.length) return { ...base, ...empty, status: "out_of_stock" };
 
+  // Right form first (raw chicken, fresh broccoli, dry rice), cheapest ways to
+  // cover the need at the front. Other forms only fill in when none match.
+  const forms = sortCandidates(inStock, item, query);
+  const ordered = [...forms.match, ...forms.mismatch];
   const accepted = [];
-  const relaxed = []; // in stock, only blocked by the ban list
-  const rejected = [];
+  const relaxed = []; // in stock, but blocked by the ban list or the wrong form
+  const rejected = forms.excluded.map((r) => ({ title: r.title, url: r.url, reasons: [`${r.form_issue}, recipe needs raw`] }));
+  if (!ordered.length) {
+    return { ...base, ...empty, status: "no_clean_match", rejected: rejected.slice(0, 4), out_of_stock: outOfStock.slice(0, 4), has_more: false };
+  }
   let vettedCount = 0;
   for (let round = 0; round < MAX_VETTING_ROUNDS && accepted.length === 0; round++) {
     if (isClosed()) return null;
-    const batch = inStock.slice(vettedCount, vettedCount + config.candidatesToVet);
+    // Whole foods have no label to look up, so every result is checked at once.
+    const size = item.kind === "packaged" ? config.candidatesToVet : ordered.length;
+    const batch = ordered.slice(vettedCount, vettedCount + size);
     if (!batch.length) break;
     vettedCount += batch.length;
     const vetted = item.kind === "packaged" ? await vetCandidates(prefs.retailer, batch, { storeId: prefs.storeId }) : new Map();
@@ -201,6 +212,7 @@ export async function evaluateItem(item, prefs, { query, excludeIds = [], isClos
       const health = evaluateHealth({ ...(v || {}), title: c.title }, prefs.conditions);
       const { _soft, _hard, ...card } = toCard(c, v, health, prefs);
       if (_hard.length) rejected.push({ title: c.title, url: c.url, reasons: [..._hard, ..._soft] });
+      else if (c.form_issue) relaxed.push({ ...card, compromise: [`${c.form_issue}, recipe calls for ${item.name}`, ..._soft].join("; ") });
       else if (_soft.length) { relaxed.push({ ...card, compromise: _soft.join("; ") }); rejected.push({ title: c.title, url: c.url, reasons: _soft }); }
       else if (card.vetting_status === "unverified") relaxed.push({ ...card, compromise: "Ingredients could not be checked" });
       else accepted.push(card);
@@ -211,7 +223,7 @@ export async function evaluateItem(item, prefs, { query, excludeIds = [], isClos
   const ranked = sizeToNeed(rank(accepted, prefs.budget), item);
   const stockNote = outOfStock.length ? { out_of_stock: outOfStock.slice(0, 4) } : { out_of_stock: [] };
   if (ranked.length) {
-    return { ...base, status: "ok", pick: ranked[0], backups: ranked.slice(1, 3), alternatives: [], rejected: rejected.slice(0, 4), ...stockNote, has_more: inStock.length > vettedCount };
+    return { ...base, status: "ok", pick: ranked[0], backups: ranked.slice(1, 3), alternatives: [], rejected: rejected.slice(0, 4), ...stockNote, has_more: ordered.length > vettedCount };
   }
   // Nothing passed. Offer less-strict in-stock options, each labeled with why.
   return {
@@ -226,7 +238,7 @@ export async function evaluateItem(item, prefs, { query, excludeIds = [], isClos
     ], item, { reorder: false }).slice(0, 3),
     rejected: rejected.slice(0, 4),
     ...stockNote,
-    has_more: inStock.length > vettedCount,
+    has_more: ordered.length > vettedCount,
   };
 }
 
